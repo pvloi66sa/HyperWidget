@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bảng màu hệ thống kiểu iOS (Light). -->
+<resources>
+    <color name="bg">#F2F2F7</color>
+    <color name="card">#FFFFFF</color>
+    <color name="label">#000000</color>
+    <color name="label2">#993C3C43</color>
+    <color name="separator">#4A3C3C43</color>
+    <color name="tint">#007AFF</color>
+    <color name="fill">#1F767680</color>
+    <color name="seg_on">#FFFFFF</color>
+    <color name="press">#14000000</color>
+    <color name="green">#34C759</color>
+    <color name="icon_bg_top">#3A3A8C</color>
+    <color name="icon_bg_bottom">#5E5CE6</color>
+</resources>

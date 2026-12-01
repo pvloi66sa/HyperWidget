@@ -2,8 +2,10 @@ package com.hyperwidget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.widget.RemoteViews
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -17,13 +19,15 @@ import java.util.concurrent.TimeUnit
 
 class WeatherWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
     override fun doWork(): Result {
-        Weather.refresh(applicationContext)
-        Renderer.updateAll(applicationContext)
-        return Result.success()
+        val ok = Weather.refresh(applicationContext)
+        Renderer.updateAll(applicationContext)          // luôn vẽ lại để ngày/giờ không bị cũ
+        return if (ok || runAttemptCount >= 2) Result.success() else Result.retry()
     }
 }
 
 object Scheduler {
+    private const val STALE_MS = 20 * 60 * 1000L
+
     private fun net() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     fun ensure(ctx: Context) {
@@ -35,32 +39,41 @@ object Scheduler {
         val req = OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(net()).build()
         WorkManager.getInstance(ctx).enqueueUniqueWork("wx_now", ExistingWorkPolicy.REPLACE, req)
     }
+
+    /** Tránh gọi mạng thừa mỗi lần launcher yêu cầu vẽ lại. */
+    fun refreshIfStale(ctx: Context) {
+        val ts = Prefs.sp(ctx).getLong("ts", 0)
+        if (System.currentTimeMillis() - ts > STALE_MS) refreshNow(ctx)
+    }
 }
 
-abstract class BaseProvider(private val layout: Int) : AppWidgetProvider() {
+abstract class BaseProvider : AppWidgetProvider() {
+    protected abstract fun build(ctx: Context): RemoteViews
+
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        for (id in ids) mgr.updateAppWidget(id, Renderer.build(ctx, layout))
+        mgr.updateAppWidget(ids, build(ctx))
         Scheduler.ensure(ctx)
-        Scheduler.refreshNow(ctx)
+        Scheduler.refreshIfStale(ctx)
     }
 
-    override fun onEnabled(ctx: Context) {
-        Scheduler.ensure(ctx)
-    }
-
-    override fun onReceive(ctx: Context, intent: Intent) {
-        super.onReceive(ctx, intent)
-        when (intent.action) {
-            Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
-                Prefs.sp(ctx).edit().putInt("cal_off", 0).apply()
-                Renderer.updateAll(ctx)
-            }
-        }
-    }
+    override fun onEnabled(ctx: Context) = Scheduler.ensure(ctx)
 }
 
-class W1 : BaseProvider(R.layout.w1)
-class W2 : BaseProvider(R.layout.w2)
-class W3 : BaseProvider(R.layout.w3)
-class W4 : BaseProvider(R.layout.w4)
-class W5 : BaseProvider(R.layout.w5)
+abstract class InfoProvider(private val layout: Int) : BaseProvider() {
+    override fun build(ctx: Context) = Renderer.build(ctx, layout)
+}
+
+class W1 : InfoProvider(R.layout.w1)
+class W2 : InfoProvider(R.layout.w2)
+class W3 : InfoProvider(R.layout.w3)
+class W4 : InfoProvider(R.layout.w4)
+class W5 : InfoProvider(R.layout.w5)
+
+/** Sang ngày mới, đổi giờ/múi giờ, cập nhật app: vẽ lại tất cả widget một lần. */
+class DayReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        Prefs.sp(ctx).edit().putInt("cal_off", 0).apply()
+        Renderer.updateAll(ctx)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Scheduler.ensure(ctx)
+    }
+}

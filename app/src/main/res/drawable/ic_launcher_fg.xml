@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trăng lưỡi liềm + một ngôi sao: biểu tượng lịch âm. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFE07A"
+        android:pathData="M53.02,32.02 A22,22 0 1,0 75.06,60.36 A18,18 0 1,1 53.02,32.02 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M72,34 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>
