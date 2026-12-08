@@ -26,6 +26,8 @@ jobs:
           else
             echo "::warning::Chưa có secret KEYSTORE_B64 - APK ký tạm, sẽ không cài đè được lên bản trước."
           fi
+      # Kiểm thử âm lịch & ngày lễ trước, sai là dừng không xuất APK.
+      - run: gradle testDebugUnitTest --stacktrace
       - run: gradle assembleRelease --stacktrace
         env:
           SIGNING_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

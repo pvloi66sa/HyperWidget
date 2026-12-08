@@ -28,6 +28,7 @@ import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -160,7 +161,7 @@ class MainActivity : Activity() {
     /** Đồng bộ toàn bộ giao diện + widget ngoài màn hình chính với cài đặt hiện tại. */
     private fun refresh() {
         val gps = sp.getBoolean("gps", false)
-        cityValue.text = Weather.CITIES[sp.getInt("city", 0).coerceIn(0, Weather.CITIES.size - 1)].name
+        cityValue.text = Weather.selectedCity(sp).name.substringBefore(",")
         cityRow.alpha = if (gps) 0.4f else 1f
         cityRow.isEnabled = !gps
         locFooter.text = if (gps) "Đang dùng vị trí: " + sp.getString("gname", "đang xác định…")
@@ -355,19 +356,68 @@ class MainActivity : Activity() {
 
     // ---------- Vị trí ----------
 
+    /** Danh sách thành phố có sẵn + thành phố đã tìm (nếu có) + dòng "Tìm thành phố khác…". */
     private fun pickCity() {
-        val names = Weather.CITIES.map { it.name }.toTypedArray()
+        val presets = Weather.CITIES.map { it.name }
+        val custom = if (sp.getInt("city", 0) < 0) Weather.selectedCity(sp).name else null
+        val items = (presets + listOfNotNull(custom) + "Tìm thành phố khác…").toTypedArray()
+        val checked = if (custom != null) presets.size else sp.getInt("city", 0)
         AlertDialog.Builder(this)
             .setTitle("Thành phố")
-            .setSingleChoiceItems(names, sp.getInt("city", 0)) { d, which ->
-                if (which != sp.getInt("city", 0)) {
-                    sp.edit().putInt("city", which).apply()
-                    Scheduler.refreshNow(this)
-                }
+            .setSingleChoiceItems(items, checked) { d, which ->
                 d.dismiss()
+                when {
+                    which < presets.size -> saveCity(which, null)
+                    which == items.size - 1 -> searchCity()
+                }
             }
             .setNegativeButton("Huỷ", null)
             .show()
+    }
+
+    private fun saveCity(index: Int, city: City?) {
+        val e = sp.edit().putInt("city", index)
+        if (city != null) e.putString("cname", city.name).putFloat("clat", city.lat.toFloat()).putFloat("clon", city.lon.toFloat())
+        e.apply()
+        Scheduler.refreshNow(this)
+    }
+
+    private fun searchCity() {
+        val input = EditText(this).apply {
+            hint = "Ví dụ: Phú Quốc, Sa Pa, Tokyo"
+            setSingleLine()
+        }
+        val box = FrameLayout(this).apply {
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Tìm thành phố")
+            .setView(box)
+            .setPositiveButton("Tìm") { _, _ -> runSearch(input.text.toString()) }
+            .setNegativeButton("Huỷ", null)
+            .show()
+        input.requestFocus()
+    }
+
+    private fun runSearch(q: String) {
+        if (q.isBlank()) return
+        Toast.makeText(this, "Đang tìm…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val found = runCatching { Weather.search(q) }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (found.isEmpty()) {
+                    Toast.makeText(this, "Không tìm thấy “$q”", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Chọn nơi")
+                    .setItems(found.map { it.name }.toTypedArray()) { _, i -> saveCity(-1, found[i]) }
+                    .setNegativeButton("Huỷ", null)
+                    .show()
+            }
+        }.start()
     }
 
     private fun locate() {

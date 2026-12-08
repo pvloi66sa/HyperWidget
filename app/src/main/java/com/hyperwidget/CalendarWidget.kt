@@ -55,12 +55,14 @@ object CalRenderer {
                 continue
             }
             val isToday = i == todayIdx
+            val lu = Lunar.convert(dayNum, month + 1, year)
+            val holiday = Holidays.of(dayNum, month + 1, year, lu) != null
             rv.setTextViewText(d, dayNum.toString())
-            if (isToday) rv.setTextColor(d, 0xFFFFFFFF.toInt()) else p.text(rv, d) { it.ink }
+            // Ngày lễ tô màu nhấn như lịch giấy Việt Nam.
+            if (isToday) rv.setTextColor(d, 0xFFFFFFFF.toInt()) else p.text(rv, d) { if (holiday) it.acc else it.ink }
             rv.setInt(d, "setBackgroundResource", if (isToday) p.today else 0)
             rv.setTextViewTextSize(d, TypedValue.COMPLEX_UNIT_SP, daySize)
             if (showLunar) {
-                val lu = Lunar.convert(dayNum, month + 1, year)
                 val special = lu.day == 1 || lu.day == 15
                 rv.setTextViewText(l, if (lu.day == 1) "${lu.day}/${lu.month}" else lu.day.toString())
                 p.text(rv, l) { if (special) it.acc else it.mute }

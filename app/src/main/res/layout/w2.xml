@@ -127,6 +127,18 @@
                 android:text="C:31° T:24°"
                 android:textColor="#99EBEBF5"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/aqi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="AQI 52 · Trung bình"
+                android:textColor="#99EBEBF5"
+                android:textSize="12sp"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 

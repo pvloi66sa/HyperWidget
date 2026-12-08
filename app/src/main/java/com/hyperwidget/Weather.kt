@@ -2,6 +2,7 @@ package com.hyperwidget
 
 import android.Manifest
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
@@ -9,6 +10,7 @@ import android.location.LocationManager
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.util.Locale
 
 data class City(val name: String, val lat: Double, val lon: Double)
@@ -37,20 +39,69 @@ object Weather {
         else -> R.drawable.ic_wx_cloud_sun to "Có mây"
     }
 
+    /** Thành phố đang chọn: một trong [CITIES], hoặc thành phố tìm được (city = -1). */
+    fun selectedCity(sp: SharedPreferences): City {
+        val i = sp.getInt("city", 0)
+        if (i < 0 && sp.contains("clat")) {
+            return City(sp.getString("cname", null) ?: "?", sp.getFloat("clat", 0f).toDouble(), sp.getFloat("clon", 0f).toDouble())
+        }
+        return CITIES[i.coerceIn(0, CITIES.size - 1)]
+    }
+
     fun place(ctx: Context): String {
         val sp = Prefs.sp(ctx)
         return if (sp.getBoolean("gps", false)) {
             val n = sp.getString("gname", null)?.substringBefore(",")?.trim().orEmpty()
             if (n.isEmpty() || n.first().isDigit()) "Vị trí của tôi" else n
-        } else CITIES[sp.getInt("city", 0).coerceIn(0, CITIES.size - 1)].name
+        } else selectedCity(sp).name.substringBefore(",")
     }
 
-    /** Gọi Open-Meteo và lưu cache. Trả về true nếu thành công. Chạy trên luồng nền. */
+    /** Mức AQI theo cách gọi của Việt Nam. */
+    fun aqiLevel(v: Int) = when {
+        v <= 50 -> "Tốt"
+        v <= 100 -> "Trung bình"
+        v <= 150 -> "Kém"
+        v <= 200 -> "Xấu"
+        v <= 300 -> "Rất xấu"
+        else -> "Nguy hại"
+    }
+
+    /** Tìm thành phố bất kỳ (Open-Meteo Geocoding, miễn phí). Chạy trên luồng nền. */
+    fun search(query: String): List<City> {
+        val q = URLEncoder.encode(query.trim(), "UTF-8")
+        val j = JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=10&language=vi&format=json") ?: return emptyList())
+        val arr = j.optJSONArray("results") ?: return emptyList()
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val parts = listOfNotNull(
+                o.optString("name").ifEmpty { null },
+                o.optString("admin1").ifEmpty { null },
+                o.optString("country").takeIf { it.isNotEmpty() && o.optString("country_code") != "VN" }
+            ).distinct()
+            City(parts.joinToString(", "), o.getDouble("latitude"), o.getDouble("longitude"))
+        }
+    }
+
+    private fun get(url: String): String? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 10_000
+            conn.readTimeout = 10_000
+            conn.inputStream.bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    /** Gọi Open-Meteo (thời tiết + chất lượng không khí) và lưu cache. Chạy trên luồng nền. */
     fun refresh(ctx: Context): Boolean {
         val sp = Prefs.sp(ctx)
         val useGps = sp.getBoolean("gps", false)
         if (useGps) followLocation(ctx)
-        val c = CITIES[sp.getInt("city", 0).coerceIn(0, CITIES.size - 1)]
+        val c = selectedCity(sp)
         val lat = if (useGps && sp.contains("glat")) sp.getFloat("glat", 0f).toDouble() else c.lat
         val lon = if (useGps && sp.contains("glon")) sp.getFloat("glon", 0f).toDouble() else c.lon
         val url = String.format(
@@ -61,15 +112,11 @@ object Weather {
                 "&timezone=auto&forecast_days=1",
             lat, lon
         )
-        var conn: HttpURLConnection? = null
         return try {
-            conn = URL(url).openConnection() as HttpURLConnection
-            conn.connectTimeout = 10_000
-            conn.readTimeout = 10_000
-            val j = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+            val j = JSONObject(get(url) ?: return false)
             val cur = j.getJSONObject("current")
             val d = j.getJSONObject("daily")
-            sp.edit()
+            val e = sp.edit()
                 .putInt("t", Math.round(cur.getDouble("temperature_2m")).toInt())
                 .putInt("code", cur.getInt("weather_code"))
                 .putBoolean("day", cur.optInt("is_day", 1) == 1)
@@ -77,12 +124,20 @@ object Weather {
                 .putInt("lo", Math.round(d.getJSONArray("temperature_2m_min").getDouble(0)).toInt())
                 .putInt("rain", d.getJSONArray("precipitation_probability_max").optInt(0))
                 .putLong("ts", System.currentTimeMillis())
-                .apply()
+            // Chất lượng không khí: lỗi thì chỉ bỏ qua phần này, không ảnh hưởng thời tiết.
+            val aqiUrl = String.format(
+                Locale.US,
+                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&current=us_aqi",
+                lat, lon
+            )
+            val aqi = get(aqiUrl)?.let {
+                runCatching { JSONObject(it).getJSONObject("current").getDouble("us_aqi") }.getOrNull()
+            }
+            if (aqi != null) e.putInt("aqi", Math.round(aqi).toInt()) else e.remove("aqi")
+            e.apply()
             true
         } catch (e: Exception) {
             false
-        } finally {
-            conn?.disconnect()
         }
     }
 

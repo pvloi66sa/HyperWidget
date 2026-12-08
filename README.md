@@ -19,6 +19,9 @@ Kéo giãn widget là bố cục tự đổi: thu về 2×2 thành bản gọn, 
 lịch tháng kéo to thì chữ to theo. Trong app có bản xem trước trực tiếp và nút **＋ Thêm** để đưa widget
 ra màn hình chính.
 
+Có thêm: chất lượng không khí (AQI), ngày lễ Việt Nam (tô màu trên lịch tháng, nhắc trước 7 ngày),
+tìm bất kỳ thành phố nào trên thế giới, chạm vào thời tiết để mở app Thời tiết của Xiaomi.
+
 ## Lấy file APK bằng GitHub (không cần Android Studio)
 1. Đẩy toàn bộ mã lên một repo GitHub (nhớ có thư mục `.github/workflows/build.yml`).
 2. Vào tab **Actions** → **Build APK** → **Run workflow** (hoặc tự chạy sau mỗi lần commit).
@@ -47,3 +50,5 @@ Lần đầu chuyển sang khóa cố định cần gỡ bản cũ một lần; 
 - `Providers.kt` – WorkManager (30 phút/lần, bỏ qua nếu dữ liệu còn mới), các widget provider.
 - `MainActivity.kt` – màn hình cài đặt kiểu iOS Settings.
 - `Lunar.kt` – thuật toán âm lịch Hồ Ngọc Đức (UTC+7).
+- `Holidays.kt` – ngày lễ dương lịch và âm lịch.
+- `app/src/test` – kiểm thử âm lịch (Tết, tháng nhuận, năm lệch Trung Quốc) và ngày lễ; CI chạy trước khi build.

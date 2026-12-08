@@ -27,6 +27,7 @@ class Snapshot(ctx: Context) {
     val hilo: String
     val summary: String
     val place: String
+    val aqi: String
 
     init {
         val now = Calendar.getInstance()
@@ -50,28 +51,37 @@ class Snapshot(ctx: Context) {
             temp = "${sp.getInt("t", 0)}°"
             hilo = "C:${sp.getInt("hi", 0)}° T:${sp.getInt("lo", 0)}°"
             val rain = sp.getInt("rain", 0)
-            summary = "$cond · $hilo" + if (rain >= 30) " · mưa $rain%" else ""
+            val a = if (sp.contains("aqi")) sp.getInt("aqi", 0) else -1
+            aqi = if (a >= 0) "AQI $a · ${Weather.aqiLevel(a)}" else ""
+            // Dòng tóm tắt chỉ nhắc mưa / không khí khi đáng lưu ý, cho gọn.
+            summary = "$cond · $hilo" + (if (rain >= 30) " · mưa $rain%" else "") + (if (a > 100) " · AQI $a" else "")
         } else {
             icon = R.drawable.ic_wx_cloud_sun
             cond = "Đang cập nhật"
             temp = "--°"
             hilo = ""
+            aqi = ""
             summary = cond
         }
     }
 
-    /** "Hôm nay là Rằm", "Mai là Mùng 1", "Rằm · còn 3 ngày" — chỉ báo trong 3 ngày tới. */
+    /**
+     * Sự kiện gần nhất: ngày lễ trong 7 ngày tới, Mùng 1 / Rằm trong 3 ngày tới.
+     * Ví dụ "Hôm nay: Tết Trung Thu", "Mai là Rằm", "Vu Lan · còn 5 ngày".
+     */
     private fun upcoming(now: Calendar): String? {
         val c = now.clone() as Calendar
-        for (i in 0..3) {
-            val x = Lunar.convert(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR))
-            if (x.day == 1 || x.day == 15) {
-                val n = if (x.day == 1) "Mùng 1" else "Rằm"
-                return when (i) {
-                    0 -> "Hôm nay là $n"
-                    1 -> "Mai là $n"
-                    else -> "$n · còn $i ngày"
-                }
+        for (i in 0..7) {
+            val d = c.get(Calendar.DAY_OF_MONTH)
+            val m = c.get(Calendar.MONTH) + 1
+            val y = c.get(Calendar.YEAR)
+            val x = Lunar.convert(d, m, y)
+            val name = Holidays.of(d, m, y, x)
+                ?: if (i <= 3 && (x.day == 1 || x.day == 15)) (if (x.day == 1) "Mùng 1" else "Rằm") else null
+            if (name != null) return when (i) {
+                0 -> "Hôm nay: $name"
+                1 -> "Mai: $name"
+                else -> "$name · còn $i ngày"
             }
             c.add(Calendar.DAY_OF_MONTH, 1)
         }
@@ -89,6 +99,7 @@ class Spec(val cls: Class<*>, val main: Int, vararg val variants: Variant)
 object Renderer {
     private const val WIDE = 220   // khoảng 3–4 ô trở lên
     private const val TALL = 100   // khoảng 2 ô trở lên
+    const val XIAOMI_WEATHER = "com.miui.weather2"
 
     /** Thêm mẫu mới chỉ cần thêm một dòng ở đây. */
     val SPECS = listOf(
@@ -107,7 +118,7 @@ object Renderer {
         if (Locale.getDefault().language == "vi") "EEEE, d 'tháng' M" else "EEE, d MMM"
 
     private val INK = intArrayOf(R.id.clock, R.id.date, R.id.temp, R.id.cond, R.id.place, R.id.lmonth)
-    private val MUTE = intArrayOf(R.id.summary, R.id.hilo, R.id.canchi)
+    private val MUTE = intArrayOf(R.id.summary, R.id.hilo, R.id.canchi, R.id.aqi)
     private val ACCENT = intArrayOf(R.id.lunar, R.id.lday, R.id.note)
 
     fun updateAll(ctx: Context) {
@@ -162,6 +173,8 @@ object Renderer {
         rv.setTextViewText(R.id.hilo, s.hilo)
         rv.setTextViewText(R.id.summary, s.summary)
         rv.setTextViewText(R.id.place, s.place)
+        rv.setTextViewText(R.id.aqi, s.aqi)
+        rv.setViewVisibility(R.id.aqi, if (s.aqi.isEmpty()) View.GONE else View.VISIBLE)
 
         rv.setInt(android.R.id.background, "setBackgroundResource", p.bg)
         for (id in INK) p.text(rv, id) { it.ink }
@@ -178,6 +191,11 @@ object Renderer {
         )
         rv.setOnClickPendingIntent(android.R.id.background, open)
         rv.setOnClickPendingIntent(R.id.clock, alarm)
+        // Chạm vào thời tiết: mở app Thời tiết của Xiaomi nếu có.
+        ctx.packageManager.getLaunchIntentForPackage(XIAOMI_WEATHER)?.let { i ->
+            val wx = PendingIntent.getActivity(ctx, 2, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+            for (id in intArrayOf(R.id.icon, R.id.temp, R.id.place)) rv.setOnClickPendingIntent(id, wx)
+        }
         return rv
     }
 }

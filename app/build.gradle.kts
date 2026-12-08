@@ -14,8 +14,8 @@ android {
         applicationId = "com.hyperwidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.2"
+        versionCode = 5
+        versionName = "2.3"
     }
     signingConfigs {
         if (releaseKeystore != null) create("release") {
@@ -41,4 +41,5 @@ android {
 }
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+    testImplementation("junit:junit:4.13.2")
 }
