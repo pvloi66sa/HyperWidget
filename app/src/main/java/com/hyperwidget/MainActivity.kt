@@ -3,6 +3,8 @@ package com.hyperwidget
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -79,7 +81,9 @@ class MainActivity : Activity() {
         page.addView(text("Widget Studio", 34f, color(R.color.label), Typeface.DEFAULT_BOLD).apply {
             setPadding(dp(4), 0, 0, 0)
         })
-        page.addView(text("Nhấn giữ màn hình chính → Widget → Widget Studio", 15f, color(R.color.label2)).apply {
+        val hint = if (canPin) "Chạm “＋ Thêm” dưới mẫu bạn thích để đưa ra màn hình chính."
+        else "Nhấn giữ màn hình chính → Widget → Widget Studio"
+        page.addView(text(hint, 15f, color(R.color.label2)).apply {
             setPadding(dp(4), dp(4), 0, 0)
         })
 
@@ -114,7 +118,7 @@ class MainActivity : Activity() {
 
         // Giao diện
         page.addView(section("Giao diện", segmented(), accentRow()))
-        page.addView(footer("“Kính” trong suốt, hợp với mọi hình nền."))
+        page.addView(footer("“Tự động” đổi sáng/tối theo máy. “Kính” trong suốt, hợp với mọi hình nền."))
 
         // Lịch tháng
         val lunarSwitch = Switch(this).apply {
@@ -172,9 +176,10 @@ class MainActivity : Activity() {
 
         val theme = Style.theme(sp)
         segments.forEachIndexed { i, v ->
-            v.background = if (i == theme) rounded(color(R.color.seg_on), 7f) else null
-            v.elevation = if (i == theme) dp(1).toFloat() else 0f
-            v.typeface = if (i == theme) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            val on = Style.THEMES[i].second == theme
+            v.background = if (on) rounded(color(R.color.seg_on), 7f) else null
+            v.elevation = if (on) dp(1).toFloat() else 0f
+            v.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
         val acc = Style.accent(sp)
         swatches.forEachIndexed { i, v -> v.background = swatch(accentColors()[i], i == acc) }
@@ -185,15 +190,15 @@ class MainActivity : Activity() {
 
     // ---------- Xem trước widget ----------
 
-    private class Preview(val name: String, val w: Int, val h: Int, val layout: Int)
+    private class Preview(val name: String, val w: Int, val h: Int, val cls: Class<*>)
 
     private val previewList = listOf(
-        Preview("Tối giản", 300, 150, R.layout.w1),
-        Preview("Chi tiết", 300, 150, R.layout.w2),
-        Preview("Lịch âm", 300, 150, R.layout.w3),
-        Preview("Lịch tháng", 160, 160, R.layout.w6),
-        Preview("Dọc", 150, 300, R.layout.w4),
-        Preview("Dải mini", 300, 72, R.layout.w5)
+        Preview("Tối giản", 300, 150, W1::class.java),
+        Preview("Chi tiết", 300, 150, W2::class.java),
+        Preview("Lịch âm", 300, 150, W3::class.java),
+        Preview("Lịch tháng", 160, 160, W6::class.java),
+        Preview("Dọc", 150, 300, W4::class.java),
+        Preview("Dải mini", 300, 72, W5::class.java)
     )
 
     private fun previewStrip(): View {
@@ -233,7 +238,7 @@ class MainActivity : Activity() {
                 ).apply { cornerRadius = dp(22).toFloat() }
                 layoutParams = LinearLayout.LayoutParams(dp(item.w) + dp(40), frameH)
             }
-            val rv = if (item.layout == R.layout.w6) CalRenderer.build(this, p) else Renderer.build(this, item.layout, s, p)
+            val rv = Renderer.view(this, Renderer.spec(item.cls).main, s, p)
             try {
                 val v = rv.apply(this, wall)
                 wall.addView(v, FrameLayout.LayoutParams(dp(item.w), dp(item.h), Gravity.CENTER))
@@ -244,8 +249,26 @@ class MainActivity : Activity() {
             wall.addView(View(this).apply { isClickable = true }, FrameLayout.LayoutParams(MATCH, MATCH))
             card.addView(wall)
             card.addView(text(item.name, 13f, color(R.color.label2)).apply { setPadding(0, dp(8), 0, 0) })
+            if (canPin) card.addView(text("＋ Thêm", 14f, color(R.color.tint), Typeface.DEFAULT_BOLD).apply {
+                background = rounded(color(R.color.fill), 14f)
+                setPadding(dp(14), dp(5), dp(14), dp(5))
+                layoutParams = LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(6) }
+                setOnClickListener { pin(item.cls) }
+            })
             previews.addView(card)
         }
+    }
+
+    private val canPin by lazy { AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported }
+
+    /** Đưa widget thẳng ra màn hình chính; launcher sẽ hỏi xác nhận. */
+    private fun pin(cls: Class<*>) {
+        val ok = try {
+            AppWidgetManager.getInstance(this).requestPinAppWidget(ComponentName(this, cls), null, null)
+        } catch (e: Exception) {
+            false
+        }
+        if (!ok) Toast.makeText(this, "Launcher chưa cho thêm tự động. Hãy nhấn giữ màn hình chính → Widget.", Toast.LENGTH_LONG).show()
     }
 
     // ---------- Giao diện: segmented control & màu nhấn ----------
@@ -257,11 +280,11 @@ class MainActivity : Activity() {
             setPadding(dp(2), dp(2), dp(2), dp(2))
         }
         segments.clear()
-        Style.THEMES.forEachIndexed { i, name ->
+        for ((name, value) in Style.THEMES) {
             val b = text(name, 14f, color(R.color.label)).apply {
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f)
-                setOnClickListener { sp.edit().putInt("theme", i).apply() }
+                setOnClickListener { sp.edit().putInt("theme", value).apply() }
             }
             segments.add(b)
             seg.addView(b)

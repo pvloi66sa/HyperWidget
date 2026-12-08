@@ -22,19 +22,19 @@ object Weather {
         City("Vinh", 18.6796, 105.6813), City("Quy Nhơn", 13.7820, 109.2192)
     )
 
-    /** Biểu tượng + mô tả theo mã WMO của Open-Meteo; ban đêm dùng trăng thay mặt trời. */
-    fun describe(code: Int, day: Boolean = true): Pair<String, String> = when (code) {
-        0 -> (if (day) "☀️" else "🌙") to "Trời quang"
-        1 -> (if (day) "🌤️" else "🌙") to "Ít mây"
-        2 -> (if (day) "⛅" else "☁️") to "Có mây"
-        3 -> "☁️" to "Nhiều mây"
-        45, 48 -> "🌫️" to "Sương mù"
-        in 51..57 -> "🌦️" to "Mưa phùn"
-        in 61..67 -> "🌧️" to "Mưa"
-        in 71..77, 85, 86 -> "🌨️" to "Tuyết"
-        in 80..82 -> "🌦️" to "Mưa rào"
-        in 95..99 -> "⛈️" to "Dông"
-        else -> "⛅" to "Có mây"
+    /** Icon vector + mô tả theo mã WMO của Open-Meteo; ban đêm dùng trăng thay mặt trời. */
+    fun describe(code: Int, day: Boolean = true): Pair<Int, String> = when (code) {
+        0 -> (if (day) R.drawable.ic_wx_sun else R.drawable.ic_wx_moon) to "Trời quang"
+        1 -> (if (day) R.drawable.ic_wx_cloud_sun else R.drawable.ic_wx_cloud_moon) to "Ít mây"
+        2 -> (if (day) R.drawable.ic_wx_cloud_sun else R.drawable.ic_wx_cloud_moon) to "Có mây"
+        3 -> R.drawable.ic_wx_cloud to "Nhiều mây"
+        45, 48 -> R.drawable.ic_wx_fog to "Sương mù"
+        in 51..57 -> R.drawable.ic_wx_drizzle to "Mưa phùn"
+        in 61..67 -> R.drawable.ic_wx_rain to "Mưa"
+        in 71..77, 85, 86 -> R.drawable.ic_wx_snow to "Tuyết"
+        in 80..82 -> R.drawable.ic_wx_rain to "Mưa rào"
+        in 95..99 -> R.drawable.ic_wx_storm to "Dông"
+        else -> R.drawable.ic_wx_cloud_sun to "Có mây"
     }
 
     fun place(ctx: Context): String {

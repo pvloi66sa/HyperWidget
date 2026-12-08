@@ -87,13 +87,12 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
+                <ImageView
                     android:id="@+id/icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="⛅"
-                    android:textSize="20sp" />
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="Thời tiết"
+                    android:src="@drawable/ic_wx_cloud_sun" />
 
                 <TextView
                     android:id="@+id/temp"

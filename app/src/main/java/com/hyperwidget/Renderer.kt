@@ -5,7 +5,10 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Bundle
 import android.provider.AlarmClock
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -18,7 +21,7 @@ class Snapshot(ctx: Context) {
     val lmonth: String
     val canchi: String
     val note: String?
-    val icon: String
+    val icon: Int
     val temp: String
     val cond: String
     val hilo: String
@@ -47,9 +50,9 @@ class Snapshot(ctx: Context) {
             temp = "${sp.getInt("t", 0)}°"
             hilo = "C:${sp.getInt("hi", 0)}° T:${sp.getInt("lo", 0)}°"
             val rain = sp.getInt("rain", 0)
-            summary = "$cond · $hilo" + if (rain >= 30) " · 💧$rain%" else ""
+            summary = "$cond · $hilo" + if (rain >= 30) " · mưa $rain%" else ""
         } else {
-            icon = "⛅"
+            icon = R.drawable.ic_wx_cloud_sun
             cond = "Đang cập nhật"
             temp = "--°"
             hilo = ""
@@ -77,12 +80,27 @@ class Snapshot(ctx: Context) {
 
 }
 
+/** Một bố cục, dùng khi widget rộng ≥ [w] và cao ≥ [h] (dp). */
+class Variant(val w: Int, val h: Int, val layout: Int)
+
+/** Một mẫu widget: các bố cục từ nhỏ đến lớn; [main] là bố cục chuẩn (xem trước, máy cũ chưa rõ kích thước). */
+class Spec(val cls: Class<*>, val main: Int, vararg val variants: Variant)
+
 object Renderer {
-    /** Widget ↔ layout. Thêm mẫu mới chỉ cần thêm một dòng ở đây. */
-    val WIDGETS = listOf(
-        W1::class.java to R.layout.w1, W2::class.java to R.layout.w2, W3::class.java to R.layout.w3,
-        W4::class.java to R.layout.w4, W5::class.java to R.layout.w5
+    private const val WIDE = 220   // khoảng 3–4 ô trở lên
+    private const val TALL = 100   // khoảng 2 ô trở lên
+
+    /** Thêm mẫu mới chỉ cần thêm một dòng ở đây. */
+    val SPECS = listOf(
+        Spec(W1::class.java, R.layout.w1, Variant(0, 0, R.layout.w_small), Variant(WIDE, 0, R.layout.w5), Variant(WIDE, TALL, R.layout.w1)),
+        Spec(W2::class.java, R.layout.w2, Variant(0, 0, R.layout.w_small), Variant(WIDE, 0, R.layout.w5), Variant(WIDE, TALL, R.layout.w2)),
+        Spec(W3::class.java, R.layout.w3, Variant(0, 0, R.layout.w3_small), Variant(WIDE, 0, R.layout.w5), Variant(WIDE, TALL, R.layout.w3)),
+        Spec(W4::class.java, R.layout.w4, Variant(0, 0, R.layout.w_small), Variant(0, 220, R.layout.w4)),
+        Spec(W5::class.java, R.layout.w5, Variant(0, 0, R.layout.w5_small), Variant(200, 0, R.layout.w5)),
+        Spec(W6::class.java, R.layout.w6, Variant(0, 0, R.layout.w6), Variant(250, 200, R.layout.w6_large))
     )
+
+    fun spec(cls: Class<*>) = SPECS.first { it.cls == cls }
 
     /** Tên thứ lấy theo ngôn ngữ máy; máy tiếng Việt: "Thứ Hai, 1 tháng 12". */
     private fun dateFormat(): String =
@@ -93,18 +111,40 @@ object Renderer {
     private val ACCENT = intArrayOf(R.id.lunar, R.id.lday, R.id.note)
 
     fun updateAll(ctx: Context) {
-        val mgr = AppWidgetManager.getInstance(ctx)
         val s = Snapshot(ctx)
         val p = Style.palette(ctx)
-        for ((cls, layout) in WIDGETS) {
-            val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
-            if (ids.isNotEmpty()) mgr.updateAppWidget(ids, build(ctx, layout, s, p))
-        }
-        CalRenderer.updateAll(ctx, p)
+        for (spec in SPECS) update(ctx, spec, null, s, p)
     }
 
+    /** Vẽ lại các widget của một mẫu ([ids] = null: tất cả). */
+    fun update(ctx: Context, spec: Spec, ids: IntArray?, s: Snapshot = Snapshot(ctx), p: Palette = Style.palette(ctx)) {
+        val mgr = AppWidgetManager.getInstance(ctx)
+        val all = ids ?: mgr.getAppWidgetIds(ComponentName(ctx, spec.cls))
+        if (all.isEmpty()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android 12+: gửi mọi bố cục, launcher tự chọn khi người dùng kéo giãn widget.
+            val map = spec.variants.associate { v ->
+                SizeF(maxOf(v.w, 1).toFloat(), maxOf(v.h, 1).toFloat()) to view(ctx, v.layout, s, p)
+            }
+            mgr.updateAppWidget(all, RemoteViews(map))
+        } else {
+            for (id in all) mgr.updateAppWidget(id, view(ctx, pick(spec, mgr.getAppWidgetOptions(id)), s, p))
+        }
+    }
+
+    /** Máy cũ: chọn bố cục lớn nhất vừa với kích thước hiện tại (theo chiều dọc màn hình). */
+    private fun pick(spec: Spec, o: Bundle?): Int {
+        val w = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
+        val h = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+        if (w == 0 || h == 0) return spec.main
+        return spec.variants.lastOrNull { w >= it.w && h >= it.h }?.layout ?: spec.variants.first().layout
+    }
+
+    fun view(ctx: Context, layout: Int, s: Snapshot = Snapshot(ctx), p: Palette = Style.palette(ctx)): RemoteViews =
+        if (layout == R.layout.w6 || layout == R.layout.w6_large) CalRenderer.build(ctx, p, layout) else build(ctx, layout, s, p)
+
     /** Id không có trong layout sẽ được RemoteViews bỏ qua, nên mọi mẫu dùng chung một hàm. */
-    fun build(ctx: Context, layout: Int, s: Snapshot = Snapshot(ctx), p: Palette = Style.palette(ctx)): RemoteViews {
+    private fun build(ctx: Context, layout: Int, s: Snapshot, p: Palette): RemoteViews {
         val rv = RemoteViews(ctx.packageName, layout)
         // Ngày dương là TextClock: hệ thống tự đổi lúc nửa đêm kể cả khi app bị HyperOS dừng.
         rv.setCharSequence(R.id.date, "setFormat12Hour", dateFormat())
@@ -115,7 +155,8 @@ object Renderer {
         rv.setTextViewText(R.id.canchi, s.canchi)
         rv.setTextViewText(R.id.note, s.note ?: "")
         rv.setViewVisibility(R.id.note, if (s.note == null) View.GONE else View.VISIBLE)
-        rv.setTextViewText(R.id.icon, s.icon)
+        rv.setImageViewResource(R.id.icon, s.icon)
+        rv.setContentDescription(R.id.icon, s.cond)
         rv.setTextViewText(R.id.temp, s.temp)
         rv.setTextViewText(R.id.cond, s.cond)
         rv.setTextViewText(R.id.hilo, s.hilo)
@@ -123,9 +164,10 @@ object Renderer {
         rv.setTextViewText(R.id.place, s.place)
 
         rv.setInt(android.R.id.background, "setBackgroundResource", p.bg)
-        for (id in INK) rv.setTextColor(id, p.ink)
-        for (id in MUTE) rv.setTextColor(id, p.mute)
-        for (id in ACCENT) rv.setTextColor(id, p.acc)
+        for (id in INK) p.text(rv, id) { it.ink }
+        for (id in MUTE) p.text(rv, id) { it.mute }
+        for (id in ACCENT) p.text(rv, id) { it.acc }
+        p.tint(rv, R.id.icon)
 
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val open = PendingIntent.getActivity(

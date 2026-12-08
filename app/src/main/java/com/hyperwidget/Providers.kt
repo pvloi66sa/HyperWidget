@@ -7,7 +7,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.widget.RemoteViews
+import android.os.Build
+import android.os.Bundle
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -73,27 +74,27 @@ object Scheduler {
     }
 }
 
+/** Mọi widget dùng chung: bố cục lấy từ [Renderer.SPECS] theo lớp của widget. */
 abstract class BaseProvider : AppWidgetProvider() {
-    protected abstract fun build(ctx: Context): RemoteViews
-
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        mgr.updateAppWidget(ids, build(ctx))
+        Renderer.update(ctx, Renderer.spec(javaClass), ids)
         Scheduler.ensure(ctx)
         Scheduler.refreshIfStale(ctx)
+    }
+
+    /** Máy dưới Android 12: người dùng kéo giãn widget → chọn lại bố cục vừa kích thước. */
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, options: Bundle) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) Renderer.update(ctx, Renderer.spec(javaClass), intArrayOf(id))
     }
 
     override fun onEnabled(ctx: Context) = Scheduler.ensure(ctx)
 }
 
-abstract class InfoProvider(private val layout: Int) : BaseProvider() {
-    override fun build(ctx: Context) = Renderer.build(ctx, layout)
-}
-
-class W1 : InfoProvider(R.layout.w1)
-class W2 : InfoProvider(R.layout.w2)
-class W3 : InfoProvider(R.layout.w3)
-class W4 : InfoProvider(R.layout.w4)
-class W5 : InfoProvider(R.layout.w5)
+class W1 : BaseProvider()
+class W2 : BaseProvider()
+class W3 : BaseProvider()
+class W4 : BaseProvider()
+class W5 : BaseProvider()
 
 /** Nửa đêm, đổi giờ/múi giờ, khởi động lại máy, cập nhật app: vẽ lại tất cả widget và hẹn lần sau. */
 class DayReceiver : BroadcastReceiver() {

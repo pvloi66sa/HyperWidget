@@ -12,8 +12,12 @@ thiết kế theo tinh thần widget iOS: chữ rõ, khoảng thở rộng, mộ
 | Dọc | 2×4 | Giờ – thời tiết – ngày âm xếp dọc |
 | Dải mini | 4×1 | Một dòng: giờ, ngày, thời tiết |
 
-Giao diện: **Sáng**, **Tối**, **Kính** (nền tối trong suốt, đọc rõ trên mọi hình nền) và 5 màu nhấn
-theo bảng màu hệ thống của Apple. Ứng dụng có bản xem trước trực tiếp cho mọi mẫu.
+Giao diện: **Tự động** (đổi sáng/tối theo máy), **Sáng**, **Tối**, **Kính** (nền tối trong suốt, đọc rõ
+trên mọi hình nền) và 5 màu nhấn theo bảng màu hệ thống của Apple. Icon thời tiết dạng vector, tô theo màu chữ.
+
+Kéo giãn widget là bố cục tự đổi: thu về 2×2 thành bản gọn, kéo 4×2 xuống 4×1 thành dải một dòng,
+lịch tháng kéo to thì chữ to theo. Trong app có bản xem trước trực tiếp và nút **＋ Thêm** để đưa widget
+ra màn hình chính.
 
 ## Lấy file APK bằng GitHub (không cần Android Studio)
 1. Đẩy toàn bộ mã lên một repo GitHub (nhớ có thư mục `.github/workflows/build.yml`).
