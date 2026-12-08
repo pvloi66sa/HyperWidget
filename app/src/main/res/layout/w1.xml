@@ -1,6 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
-    android:padding="16dp" android:gravity="center_vertical" android:background="@drawable/bg_dark">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" ><TextClock android:id="@+id/clock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="56sp" android:fontFamily="sans-serif-light" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:includeFontPadding="false" /><LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end"><TextView android:id="@+id/icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="30sp" android:includeFontPadding="false" /><TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="24sp" android:includeFontPadding="false" /></LinearLayout></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" ><TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:includeFontPadding="false" /><TextView android:id="@+id/lunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:includeFontPadding="false" android:textStyle="bold" android:layout_marginStart="8dp"/></LinearLayout><TextView android:id="@+id/cond" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:includeFontPadding="false" /><TextView android:id="@+id/lmonth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="1sp" android:includeFontPadding="false" android:visibility="gone"/><TextView android:id="@+id/lday" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="1sp" android:includeFontPadding="false" android:visibility="gone"/><TextView android:id="@+id/canchi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="1sp" android:includeFontPadding="false" android:visibility="gone"/><TextView android:id="@+id/extra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="1sp" android:includeFontPadding="false" android:visibility="gone"/>
+<!-- Tối giản 4x2: giờ lớn, thời tiết góc phải, ngày dương + âm. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_dark"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextClock
+            android:id="@+id/clock"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-light"
+            android:fontFeatureSettings="tnum"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textSize="60sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="Thời tiết"
+                android:src="@drawable/ic_wx_cloud_sun" />
+
+            <TextView
+                android:id="@+id/temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-light"
+                android:includeFontPadding="false"
+                android:text="28°"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextClock
+            android:id="@+id/date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:format12Hour="EEEE, d 'tháng' M"
+            android:format24Hour="EEEE, d 'tháng' M"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/lunar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="12/10 ÂL"
+            android:textColor="#FF453A"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/summary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:text="Ít mây · C:31° T:24°"
+        android:textColor="#99EBEBF5"
+        android:textSize="13sp" />
 </LinearLayout>

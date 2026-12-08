@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="app_name">Widget Studio</string>
-<string name="n1">Widget Studio · Tối giản 4x2</string>
-<string name="n2">Widget Studio · Chi tiết 4x2</string>
-<string name="n3">Widget Studio · Lịch âm nổi bật 4x2</string>
-<string name="n4">Widget Studio · Dọc 2x4</string>
-<string name="n5">Widget Studio · Dải mini 4x1</string>
-<string name="n6">Widget Studio · Lịch tháng âm dương 2x2</string>
+    <string name="app_name">Widget Studio</string>
+    <string name="n1">Tối giản</string>
+    <string name="n2">Chi tiết</string>
+    <string name="n3">Lịch âm</string>
+    <string name="n4">Dọc</string>
+    <string name="n5">Dải mini</string>
+    <string name="n6">Lịch tháng</string>
+    <string name="d1">Đồng hồ lớn, nhiệt độ và ngày âm.</string>
+    <string name="d2">Đồng hồ cùng thời tiết đầy đủ và can chi.</string>
+    <string name="d3">Ngày âm lịch cỡ lớn, can chi và ngày rằm.</string>
+    <string name="d4">Mọi thông tin xếp dọc gọn gàng.</string>
+    <string name="d5">Một dòng: giờ, ngày, thời tiết.</string>
+    <string name="d6">Lịch tháng âm dương, chạm ‹ › để chuyển tháng.</string>
 </resources>
