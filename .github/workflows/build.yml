@@ -14,8 +14,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug --stacktrace
+      # Giải mã khóa ký từ Secrets (nếu đã thêm). Không có thì bước này bỏ qua.
+      - name: Chuẩn bị khóa ký
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Đã dùng khóa ký cố định."
+          else
+            echo "::warning::Chưa có secret KEYSTORE_B64 - APK ký tạm, sẽ không cài đè được lên bản trước."
+          fi
+      - run: gradle assembleRelease --stacktrace
+        env:
+          SIGNING_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: HyperWidget-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/*.apk

@@ -32,7 +32,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
+        <TextClock
             android:id="@+id/date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -40,7 +40,8 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:text="Thứ Hai, 1 tháng 12"
+            android:format12Hour="EEEE, d 'tháng' M"
+            android:format24Hour="EEEE, d 'tháng' M"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
 

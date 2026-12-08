@@ -20,6 +20,7 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.Gravity
@@ -50,6 +51,7 @@ class MainActivity : Activity() {
     private lateinit var cityValue: TextView
     private lateinit var locFooter: TextView
     private lateinit var wxFooter: TextView
+    private lateinit var batteryValue: TextView
     private val segments = mutableListOf<TextView>()
     private val swatches = mutableListOf<View>()
 
@@ -82,6 +84,18 @@ class MainActivity : Activity() {
         })
 
         page.addView(previewStrip())
+
+        // HyperOS: đặt lên đầu vì quyết định widget có cập nhật đúng giờ hay không.
+        batteryValue = text("", 17f, color(R.color.label2))
+        page.addView(section(
+            "Chạy ổn định trên HyperOS",
+            row("Tự khởi động", text("Mở", 17f, color(R.color.label2)), chevron = true) { openAutostart() },
+            row("Pin không hạn chế", batteryValue, chevron = true) { openBattery() }
+        ))
+        page.addView(footer(
+            "Bật cả hai để widget đổi ngày âm đúng nửa đêm và thời tiết tự làm mới. " +
+                "Có thể khoá app trong đa nhiệm (kéo thẻ app xuống) cho chắc chắn."
+        ))
 
         // Vị trí
         gpsSwitch = Switch(this)
@@ -118,15 +132,6 @@ class MainActivity : Activity() {
         wxFooter = footer("")
         page.addView(wxFooter)
 
-        // HyperOS
-        page.addView(section("Chạy ổn định trên HyperOS", row("Mở cài đặt ứng dụng", null, chevron = true) {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-        }))
-        page.addView(footer(
-            "1. Bật Tự khởi động cho Widget Studio.\n" +
-                "2. Pin → Tiết kiệm pin: chọn Không hạn chế.\n" +
-                "3. Trong đa nhiệm, nhấn giữ thẻ app và khoá lại."
-        ))
 
         setContentView(ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
@@ -160,6 +165,10 @@ class MainActivity : Activity() {
         val ts = sp.getLong("ts", 0)
         wxFooter.text = if (ts == 0L) "Chưa có dữ liệu. Nguồn: Open-Meteo."
         else "Cập nhật lúc ${DateFormat.getTimeFormat(this).format(Date(ts))} · Nguồn: Open-Meteo. Tự làm mới mỗi 30 phút."
+
+        val unrestricted = (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+        batteryValue.text = if (unrestricted) "Đã bật" else "Chưa bật"
+        batteryValue.setTextColor(if (unrestricted) color(R.color.green) else 0xFFFF9500.toInt())
 
         val theme = Style.theme(sp)
         segments.forEachIndexed { i, v ->
@@ -285,6 +294,40 @@ class MainActivity : Activity() {
         if (!selected) return LayerDrawable(arrayOf<Drawable>(fill)).apply { setLayerInset(0, dp(3), dp(3), dp(3), dp(3)) }
         val ring = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(dp(2), c) }
         return LayerDrawable(arrayOf<Drawable>(ring, fill)).apply { setLayerInset(1, dp(5), dp(5), dp(5), dp(5)) }
+    }
+
+    // ---------- HyperOS: tự khởi động & pin ----------
+
+    private fun appDetails() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+
+    /** Mở lần lượt từng màn hình, cái nào máy có thì dùng cái đó. */
+    private fun openFirst(vararg intents: Intent) {
+        for (i in intents) {
+            try {
+                startActivity(i)
+                return
+            } catch (e: Exception) {
+                // Không có trên máy này (không phải Xiaomi, hoặc ROM khác) → thử cái tiếp theo.
+            }
+        }
+    }
+
+    private fun openAutostart() = openFirst(
+        Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        appDetails()
+    )
+
+    /** Chưa bật: hiện hộp thoại chuẩn của Android. Đã bật: mở mục Tiết kiệm pin riêng của Xiaomi. */
+    private fun openBattery() {
+        val miui = Intent("miui.intent.action.HIDDEN_APPS_CONFIG_ACTIVITY")
+            .putExtra("package_name", packageName)
+            .putExtra("package_label", getString(R.string.app_name))
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) openFirst(miui, appDetails())
+        else openFirst(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")),
+            miui, appDetails()
+        )
     }
 
     // ---------- Vị trí ----------

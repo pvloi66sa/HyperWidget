@@ -1,5 +1,7 @@
 package com.hyperwidget
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
@@ -21,6 +23,7 @@ class WeatherWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
     override fun doWork(): Result {
         val ok = Weather.refresh(applicationContext)
         Renderer.updateAll(applicationContext)          // luôn vẽ lại để ngày/giờ không bị cũ
+        Scheduler.scheduleMidnight(applicationContext)  // phòng khi hẹn giờ nửa đêm bị hệ thống xoá
         return if (ok || runAttemptCount >= 2) Result.success() else Result.retry()
     }
 }
@@ -30,9 +33,32 @@ object Scheduler {
 
     private fun net() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
+    /**
+     * Không đặt điều kiện mạng cho lịch định kỳ: mất mạng vẫn vẽ lại widget (ngày âm, lịch tháng),
+     * chỉ phần thời tiết giữ số cũ.
+     */
     fun ensure(ctx: Context) {
-        val req = PeriodicWorkRequestBuilder<WeatherWorker>(30, TimeUnit.MINUTES).setConstraints(net()).build()
-        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("wx", ExistingPeriodicWorkPolicy.KEEP, req)
+        val req = PeriodicWorkRequestBuilder<WeatherWorker>(30, TimeUnit.MINUTES).build()
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("wx2", ExistingPeriodicWorkPolicy.KEEP, req)
+        WorkManager.getInstance(ctx).cancelUniqueWork("wx")   // lịch cũ (bản 2.0) cần mạng mới chạy
+        scheduleMidnight(ctx)
+    }
+
+    /** Hẹn vẽ lại lúc 00:00:30 cho ngày âm và ô "hôm nay" của lịch tháng. */
+    fun scheduleMidnight(ctx: Context) {
+        val next = java.util.Calendar.getInstance().apply {
+            add(java.util.Calendar.DAY_OF_MONTH, 1)
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 30)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val pi = PendingIntent.getBroadcast(
+            ctx, 20, Intent(ctx, DayReceiver::class.java).setAction(DayReceiver.MIDNIGHT),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pi)
     }
 
     fun refreshNow(ctx: Context) {
@@ -69,11 +95,15 @@ class W3 : InfoProvider(R.layout.w3)
 class W4 : InfoProvider(R.layout.w4)
 class W5 : InfoProvider(R.layout.w5)
 
-/** Sang ngày mới, đổi giờ/múi giờ, cập nhật app: vẽ lại tất cả widget một lần. */
+/** Nửa đêm, đổi giờ/múi giờ, khởi động lại máy, cập nhật app: vẽ lại tất cả widget và hẹn lần sau. */
 class DayReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Prefs.sp(ctx).edit().putInt("cal_off", 0).apply()
         Renderer.updateAll(ctx)
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Scheduler.ensure(ctx)
+        Scheduler.ensure(ctx)
+    }
+
+    companion object {
+        const val MIDNIGHT = "com.hyperwidget.MIDNIGHT"
     }
 }

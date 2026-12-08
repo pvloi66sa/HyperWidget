@@ -9,10 +9,10 @@ import android.provider.AlarmClock
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
+import java.util.Locale
 
 /** Toàn bộ dữ liệu hiển thị, tính MỘT lần rồi dùng chung cho mọi widget. */
 class Snapshot(ctx: Context) {
-    val date: String
     val lunar: String
     val lday: String
     val lmonth: String
@@ -32,7 +32,6 @@ class Snapshot(ctx: Context) {
         val l = Lunar.convert(d, m, now.get(Calendar.YEAR))
         val leap = if (l.leap) " nhuận" else ""
 
-        date = "${WEEKDAYS[now.get(Calendar.DAY_OF_WEEK) - 1]}, $d tháng $m"
         lunar = "${l.day}/${l.month}$leap ÂL"
         lday = l.day.toString()
         lmonth = "Tháng ${l.month}$leap âm lịch"
@@ -76,9 +75,6 @@ class Snapshot(ctx: Context) {
         return null
     }
 
-    companion object {
-        val WEEKDAYS = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
-    }
 }
 
 object Renderer {
@@ -87,6 +83,10 @@ object Renderer {
         W1::class.java to R.layout.w1, W2::class.java to R.layout.w2, W3::class.java to R.layout.w3,
         W4::class.java to R.layout.w4, W5::class.java to R.layout.w5
     )
+
+    /** Tên thứ lấy theo ngôn ngữ máy; máy tiếng Việt: "Thứ Hai, 1 tháng 12". */
+    private fun dateFormat(): String =
+        if (Locale.getDefault().language == "vi") "EEEE, d 'tháng' M" else "EEE, d MMM"
 
     private val INK = intArrayOf(R.id.clock, R.id.date, R.id.temp, R.id.cond, R.id.place, R.id.lmonth)
     private val MUTE = intArrayOf(R.id.summary, R.id.hilo, R.id.canchi)
@@ -106,7 +106,9 @@ object Renderer {
     /** Id không có trong layout sẽ được RemoteViews bỏ qua, nên mọi mẫu dùng chung một hàm. */
     fun build(ctx: Context, layout: Int, s: Snapshot = Snapshot(ctx), p: Palette = Style.palette(ctx)): RemoteViews {
         val rv = RemoteViews(ctx.packageName, layout)
-        rv.setTextViewText(R.id.date, s.date)
+        // Ngày dương là TextClock: hệ thống tự đổi lúc nửa đêm kể cả khi app bị HyperOS dừng.
+        rv.setCharSequence(R.id.date, "setFormat12Hour", dateFormat())
+        rv.setCharSequence(R.id.date, "setFormat24Hour", dateFormat())
         rv.setTextViewText(R.id.lunar, s.lunar)
         rv.setTextViewText(R.id.lday, s.lday)
         rv.setTextViewText(R.id.lmonth, s.lmonth)

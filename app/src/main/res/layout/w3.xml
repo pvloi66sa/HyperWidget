@@ -90,7 +90,7 @@
             android:textColor="#FFFFFF"
             android:textSize="15sp" />
 
-        <TextView
+        <TextClock
             android:id="@+id/date"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -99,7 +99,8 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:text="Thứ Hai, 1 tháng 12"
+            android:format12Hour="EEEE, d 'tháng' M"
+            android:format24Hour="EEEE, d 'tháng' M"
             android:textColor="#99EBEBF5"
             android:textSize="13sp" />
 

@@ -18,8 +18,22 @@ theo bảng màu hệ thống của Apple. Ứng dụng có bản xem trước t
 ## Lấy file APK bằng GitHub (không cần Android Studio)
 1. Đẩy toàn bộ mã lên một repo GitHub (nhớ có thư mục `.github/workflows/build.yml`).
 2. Vào tab **Actions** → **Build APK** → **Run workflow** (hoặc tự chạy sau mỗi lần commit).
-3. Chờ 3–6 phút, mở lần chạy xong, tải **HyperWidget-apk** ở mục Artifacts, giải nén ra `app-debug.apk`.
+3. Chờ 3–6 phút, mở lần chạy xong, tải **HyperWidget-apk** ở mục Artifacts, giải nén ra `app-release.apk`.
 4. Chép vào điện thoại và cài (cho phép cài từ nguồn không rõ).
+5. Mở app, trong mục **Chạy ổn định trên HyperOS** bật *Tự khởi động* và *Pin không hạn chế*.
+
+## Khóa ký cố định (để cập nhật mà không mất widget)
+Android chỉ cho cài đè bản mới khi APK được ký **cùng một khóa**. Repo này công khai nên khóa
+không nằm trong mã nguồn mà nằm trong GitHub Secrets:
+
+1. Vào repo → **Settings → Secrets and variables → Actions → New repository secret**.
+2. Tạo `KEYSTORE_B64`: dán nội dung tệp `KEYSTORE_B64.txt`.
+3. Tạo `KEYSTORE_PASSWORD`: dán nội dung tệp `KEYSTORE_PASSWORD.txt`.
+4. Cất tệp `hyperwidget.jks` và mật khẩu ở nơi an toàn (Drive cá nhân…). Mất khóa thì các bản sau
+   không cài đè được nữa.
+
+Chưa có secret thì workflow vẫn build được nhưng mỗi bản mang chữ ký khác (sẽ có cảnh báo trong Actions).
+Lần đầu chuyển sang khóa cố định cần gỡ bản cũ một lần; từ đó về sau cứ cài đè.
 
 ## Cấu trúc mã
 - `Style.kt` – bảng màu (Light / Dark / Kính) và màu nhấn.
