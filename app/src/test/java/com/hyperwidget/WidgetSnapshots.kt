@@ -130,6 +130,20 @@ class WidgetSnapshots {
         }
     }
 
+    @Test
+    fun moonPhases() {
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val days = listOf(1, 3, 5, 8, 11, 15, 18, 22, 25, 28, 30)
+        val size = (40 * act.resources.displayMetrics.density).toInt()
+        val strip = Bitmap.createBitmap(size * days.size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(strip)
+        c.drawColor(0xFF1C1C1F.toInt())
+        days.forEachIndexed { i, d ->
+            c.drawBitmap(com.hyperwidget.core.Gfx.moon(act, 40f, d, 0xFFFFE6A3.toInt(), 0x33FFFFFF), (i * size).toFloat(), 0f, null)
+        }
+        File(out, "moon_phases.png").outputStream().use { strip.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun glassClock() = sheet("glass_clock", clock, { it.theme = ThemeMode.GLASS }, false)
     @Test fun glassWeather() = sheet("glass_weather", weather, { it.theme = ThemeMode.GLASS }, false)
     @Test fun glassSystem() = sheet("glass_system", system, { it.theme = ThemeMode.GLASS }, false)

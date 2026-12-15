@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hyperwidget.BuildConfig
 import com.hyperwidget.R
 import com.hyperwidget.data.Agenda
 import com.hyperwidget.data.Device
@@ -71,9 +72,11 @@ fun SettingsScreen(a: MainActivity, v: Int) {
                 ListRow("Lịch", "Widget Lịch trình đọc sự kiện", R.drawable.ic_event, Color(0xFFF5484A)) {
                     status(cal) { perms.launch(arrayOf(Manifest.permission.READ_CALENDAR)) }
                 }
-                RowDivider()
-                ListRow("Truy cập thông báo", "Điều khiển nhạc + đồng bộ widget tức thì (không đọc tin nhắn)", R.drawable.ic_bell, Color(0xFFFF8A00)) {
-                    status(notif) { a.tryStart(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                if (BuildConfig.FULL) {
+                    RowDivider()
+                    ListRow("Truy cập thông báo", "Điều khiển nhạc + đồng bộ widget tức thì (không đọc tin nhắn)", R.drawable.ic_bell, Color(0xFFFF8A00)) {
+                        status(notif) { a.tryStart(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                    }
                 }
                 RowDivider()
                 ListRow("Dữ liệu sử dụng", "Widget Thời gian sử dụng", R.drawable.ic_timer, Color(0xFF7C5CFF)) {
@@ -87,9 +90,11 @@ fun SettingsScreen(a: MainActivity, v: Int) {
                 ListRow("Sửa cài đặt hệ thống", "Công tắc Tự xoay, Độ sáng tự động", R.drawable.ic_rotate, Color(0xFF10AEB8)) {
                     status(write) { a.tryStart(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$pkg"))) }
                 }
-                RowDivider()
-                ListRow("Gọi điện", "Liên hệ nhanh gọi ngay không cần bấm thêm", R.drawable.ic_phone, Color(0xFF1DB876)) {
-                    status(call) { perms.launch(arrayOf(Manifest.permission.CALL_PHONE)) }
+                if (BuildConfig.FULL) {
+                    RowDivider()
+                    ListRow("Gọi điện", "Liên hệ nhanh gọi ngay không cần bấm thêm", R.drawable.ic_phone, Color(0xFF1DB876)) {
+                        status(call) { perms.launch(arrayOf(Manifest.permission.CALL_PHONE)) }
+                    }
                 }
             }
         }
@@ -151,7 +156,15 @@ fun SettingsScreen(a: MainActivity, v: Int) {
         item {
             HCard {
                 Column {
-                    Text("HyperWidget ${a.packageManager.getPackageInfo(pkg, 0).versionName}", color = H.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "HyperWidget ${a.packageManager.getPackageInfo(pkg, 0).versionName} · " + if (BuildConfig.FULL) "Bản đầy đủ" else "Bản tiêu chuẩn",
+                        color = H.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                    )
+                    if (!BuildConfig.FULL) Text(
+                        "Bản tiêu chuẩn không dùng quyền Truy cập thông báo và Gọi điện để Google Play Protect không chặn cài đặt. " +
+                            "Widget nhạc điều khiển bằng phím phát/tạm dừng chung; widget pin, công tắc cập nhật mỗi 15 phút hoặc khi chạm.",
+                        color = H.sub, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 6.dp),
+                    )
                     Text(
                         "${Kind.entries.size} widget thiết kế cho Xiaomi HyperOS.\n" +
                             "• Thời tiết & không khí: Open-Meteo (miễn phí, không cần tài khoản)\n" +

@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hyperwidget.BuildConfig
 import com.hyperwidget.R
 import com.hyperwidget.core.Fmt
 import com.hyperwidget.core.Gfx
@@ -440,8 +441,8 @@ fun ContactsScreen(a: MainActivity, v: Int, back: () -> Unit) {
                 }
             }
         }
-        item { SectionTitle("Cách gọi") }
-        item {
+        if (BuildConfig.FULL) item { SectionTitle("Cách gọi") }
+        if (BuildConfig.FULL) item {
             HCard(padding = 6.dp) {
                 SwitchRow("Gọi trực tiếp", if (callGranted) "Chạm vào ảnh là gọi ngay" else "Đang mở bàn phím quay số trước khi gọi", callGranted, R.drawable.ic_phone, Color(0xFF1DB876)) {
                     if (!callGranted) callPerm.launch(Manifest.permission.CALL_PHONE) else a.toast("Tắt trong Cài đặt → Ứng dụng → HyperWidget → Quyền")

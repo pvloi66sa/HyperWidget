@@ -325,4 +325,28 @@ object Clocks {
         rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
         return rv
     }
+
+    /** 2×2 lunar day: moon phase, big lunar day, can chi year, solar date. */
+    fun lunarMini(r: Rc): RemoteViews {
+        val p = r.pal
+        val rv = r.rv(R.layout.w_lunar_mini)
+        rv.bg(p)
+        val c = r.now
+        val l = Bits.lunar(r)
+        val moonLight = if (p.dark) 0xFFFFE6A3.toInt() else 0xFFF5B83D.toInt()
+        rv.img(R.id.lm_moon, com.hyperwidget.core.Gfx.moon(r.ctx, 18f, l.day, moonLight, if (p.dark) 0x33FFFFFF else 0x22000000))
+        rv.text(R.id.lm_month, "THÁNG ${Lunar.monthName(l.month).uppercase()}${if (l.leap) " NHUẬN" else ""}", p.accent)
+        rv.text(R.id.lm_day, l.day.toString(), p.accent)
+        rv.size(R.id.lm_day, when { r.hDp >= 200 -> 68f; r.hDp >= 150 -> 56f; else -> 40f })
+        rv.text(R.id.lm_year, "Năm ${Lunar.yearCanChi(l.year)}", p.ink)
+        rv.tint(p.faint, R.id.lm_div)
+        rv.text(R.id.lm_solar, "${Fmt.weekday(c)}, ${Fmt.dm(c)}/${c.get(Calendar.YEAR)}", p.sub)
+        val holidays = Holidays.on(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR), l)
+        rv.text(R.id.lm_sub, holidays.firstOrNull() ?: "Ngày ${Lunar.dayCanChi(l.jd)} · ${Lunar.tietKhi(l.jd)}", if (holidays.isNotEmpty()) p.red else p.sub)
+        val roomy = r.hDp >= 140
+        rv.show(R.id.lm_div, roomy)
+        rv.show(R.id.lm_sub, roomy)
+        rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
+        return rv
+    }
 }

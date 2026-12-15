@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:id="@+id/lm_moon" android:layout_width="18dp" android:layout_height="18dp" />
+            <TextView android:id="@+id/lm_month" style="@style/W.Text.Medium" android:layout_marginStart="5dp" android:textSize="11sp" android:letterSpacing="0.06" android:textColor="#FFFF8A65" android:text="THÁNG MƯỜI MỘT" />
+        </LinearLayout>
+        <TextView android:id="@+id/lm_day" style="@style/W.Text.Heavy" android:textSize="56sp" android:textColor="#FFFF8A65" android:text="7" />
+        <TextView android:id="@+id/lm_year" style="@style/W.Text.Medium" android:textSize="12.5sp" android:text="Năm Bính Ngọ" />
+        <ImageView android:id="@+id/lm_div" android:layout_width="36dp" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="7dp"
+            android:scaleType="fitXY" android:src="@drawable/w_line" android:tint="#33FFFFFF" />
+        <TextView android:id="@+id/lm_solar" style="@style/W.Text.Sub" android:text="Thứ Ba, 15/12/2026" />
+        <TextView android:id="@+id/lm_sub" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Ngày Quý Hợi" />
+    </LinearLayout>
+</FrameLayout>

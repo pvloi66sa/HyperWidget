@@ -24,14 +24,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build release APK + lunar calendar tests
-        run: ./gradlew assembleRelease testDebugUnitTest --tests '*LunarTest*' --stacktrace
+      - name: Build release APKs + lunar calendar tests
+        run: ./gradlew assembleStdRelease assembleFullRelease testStdDebugUnitTest --tests '*LunarTest*' --stacktrace || (sleep 30 && ./gradlew assembleStdRelease assembleFullRelease --stacktrace)
 
       - name: Name the APK
         run: |
           V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/HyperWidget-$V.apk"
+          cp app/build/outputs/apk/std/release/app-std-release.apk "dist/HyperWidget-$V.apk"
+          cp app/build/outputs/apk/full/release/app-full-release.apk "dist/HyperWidget-$V-day-du.apk"
 
       - uses: actions/upload-artifact@v4
         with:

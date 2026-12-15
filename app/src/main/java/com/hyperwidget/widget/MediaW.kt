@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.provider.Settings
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
+import com.hyperwidget.BuildConfig
 import com.hyperwidget.R
 import com.hyperwidget.core.Fmt
 import com.hyperwidget.core.Gfx
@@ -23,6 +24,7 @@ import java.util.Calendar
 
 object MediaW {
     fun listenerGranted(ctx: android.content.Context): Boolean {
+        if (!BuildConfig.FULL) return false
         val flat = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: return false
         val me = ComponentName(ctx, LiveService::class.java)
         return flat.split(":").any { ComponentName.unflattenFromString(it) == me }
@@ -73,7 +75,14 @@ object MediaW {
             rv.setImageViewResource(R.id.m_app_icon, R.drawable.ic_music)
             rv.tint(p.sub, R.id.m_app_icon)
         }
+        val musicOn = try { (r.ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).isMusicActive } catch (e: Exception) { false }
         when {
+            !BuildConfig.FULL && !r.preview -> {
+                rv.text(R.id.m_app, "Trình phát nhạc", p.sub)
+                rv.text(R.id.m_title, if (musicOn) "Đang phát nhạc" else "Nhạc của bạn", p.ink)
+                rv.text(R.id.m_artist, if (musicOn) "Điều khiển ứng dụng đang phát" else "Chạm để mở ứng dụng nghe nhạc", p.sub)
+                rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "music"))
+            }
             !granted && !r.preview -> {
                 rv.text(R.id.m_app, "Trình phát nhạc", p.sub)
                 rv.text(R.id.m_title, "Điều khiển nhạc", p.ink)
@@ -93,7 +102,7 @@ object MediaW {
                 rv.setOnClickPendingIntent(android.R.id.background, if (np.pkg.isNotBlank()) Pi.launch(r.ctx, "app", np.pkg) else Pi.launch(r.ctx, "music"))
             }
         }
-        val playing = np?.playing == true
+        val playing = np?.playing ?: musicOn
         rv.setImageViewResource(R.id.m_play, if (playing) R.drawable.ic_pause else R.drawable.ic_play)
         rv.tint(if (art != null) Color.WHITE else p.accent, R.id.m_play_bg)
         rv.tint(if (art != null) Color.BLACK else p.onAccent, R.id.m_play)

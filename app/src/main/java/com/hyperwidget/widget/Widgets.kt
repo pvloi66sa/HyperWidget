@@ -34,6 +34,7 @@ enum class Kind(
     CLOCK_WEATHER(W1::class.java, "Đồng hồ & Thời tiết", "Giờ lớn, thời tiết và ngày âm lịch", Category.CLOCK, 4, 2, Clocks::clockWeather, true),
     OVERVIEW(W2::class.java, "Tổng quan hôm nay", "Giờ, thời tiết, can chi và sự kiện sắp tới", Category.CLOCK, 4, 2, Clocks::overview, true),
     LUNAR(W3::class.java, "Lịch âm", "Ngày âm, can chi, tiết khí, giờ hoàng đạo", Category.CLOCK, 4, 2, Clocks::lunar),
+    LUNAR_MINI(LunarMiniWidget::class.java, "Lịch âm mini", "Ngày âm lớn, pha mặt trăng, năm can chi", Category.CLOCK, 2, 2, Clocks::lunarMini),
     STACK(StackClockWidget::class.java, "Đồng hồ xếp chồng", "Giờ phút cỡ lớn kiểu HyperOS", Category.CLOCK, 2, 2, Clocks::stack, true),
     ANALOG(AnalogClockWidget::class.java, "Đồng hồ kim", "Mặt số tinh tế, kim giây màu cam", Category.CLOCK, 2, 2, Clocks::analog),
     MONTH(W6::class.java, "Lịch tháng", "Lịch âm dương, ngày lễ, chuyển tháng", Category.CLOCK, 4, 4, MonthCal::render),
@@ -62,7 +63,7 @@ enum class Kind(
     EVENTS(EventsWidget::class.java, "Sự kiện sắp tới", "Ngày lễ âm dương và kỷ niệm riêng", Category.TOOLS, 4, 2, ToolsW::events),
     AGENDA(AgendaWidget::class.java, "Lịch trình", "Sự kiện từ ứng dụng Lịch", Category.TOOLS, 4, 2, ToolsW::agenda),
 
-    MUSIC(MusicWidget::class.java, "Trình phát nhạc", "Bìa album, điều khiển phát nhạc", Category.MEDIA, 4, 2, MediaW::music),
+    MUSIC(MusicWidget::class.java, "Trình phát nhạc", if (com.hyperwidget.BuildConfig.FULL) "Bìa album, điều khiển phát nhạc" else "Phát/tạm dừng, chuyển bài cho mọi ứng dụng nhạc", Category.MEDIA, 4, 2, MediaW::music),
     CONTACTS(ContactsWidget::class.java, "Liên hệ nhanh", "Gọi người thân chỉ một chạm", Category.MEDIA, 4, 1, MediaW::contacts),
     PHOTO(PhotoWidget::class.java, "Khung ảnh", "Ảnh kỷ niệm đổi mỗi ngày", Category.MEDIA, 2, 2, MediaW::photo),
     SEARCH(SearchWidget::class.java, "Thanh tìm kiếm", "Tìm web, giọng nói, Lens", Category.MEDIA, 4, 1, MediaW::search),
@@ -158,6 +159,7 @@ class AnalogClockWidget : BaseWidget()
 class BlocWidget : BaseWidget()
 class MonthMiniWidget : BaseWidget()
 class DayWidget : BaseWidget()
+class LunarMiniWidget : BaseWidget()
 class WorldClockWidget : BaseWidget()
 class WeatherWidget : BaseWidget()
 class WeatherSmallWidget : BaseWidget()

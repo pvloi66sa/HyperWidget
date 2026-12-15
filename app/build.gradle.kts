@@ -15,8 +15,24 @@ android {
         applicationId = "com.hyperwidget"
         minSdk = 31
         targetSdk = 37
-        versionCode = 210
-        versionName = "2.1.0"
+        versionCode = 220
+        versionName = "2.2.0"
+    }
+
+    // std: installs everywhere (no notification-listener / call permissions, which
+    // Google Play Protect's fraud protection blocks for sideloaded apps in Vietnam).
+    // full: adds live sync + music metadata via notification access, and direct calls.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("std") {
+            dimension = "edition"
+            buildConfigField("boolean", "FULL", "false")
+        }
+        create("full") {
+            dimension = "edition"
+            versionNameSuffix = "-full"
+            buildConfigField("boolean", "FULL", "true")
+        }
     }
 
     signingConfigs {
@@ -47,6 +63,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {

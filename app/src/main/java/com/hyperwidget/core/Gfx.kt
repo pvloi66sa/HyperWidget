@@ -287,4 +287,42 @@ object Gfx {
         d.draw(c)
         return b
     }
+
+    /**
+     * Moon as seen in Vietnam for lunar [day] (1 = new moon, 15 = full).
+     * Dark disc in [shadow], lit part in [light] with a soft glow.
+     */
+    fun moon(ctx: Context, sizeDp: Float, day: Int, light: Int, shadow: Int): Bitmap {
+        val s = px(ctx, sizeDp)
+        val b = bmp(s, s)
+        val c = Canvas(b)
+        val p = paint()
+        val r = s * 0.42f
+        val cx = s / 2f
+        val cy = s / 2f
+        p.color = shadow
+        c.drawCircle(cx, cy, r, p)
+        val phase = ((day - 1).coerceIn(0, 29)) / 29.53f
+        if (phase < 0.02f) return b
+        val waxing = phase <= 0.5f
+        val f = if (waxing) phase else 1f - phase // 0..0.5, 0.25 = half
+        val rx = r * kotlin.math.abs(cos(2 * Math.PI * f).toFloat())
+        val path = Path()
+        val outer = RectF(cx - r, cy - r, cx + r, cy + r)
+        val ell = RectF(cx - rx, cy - r, cx + rx, cy + r)
+        // lit half on the right (waxing), terminator ellipse closes it
+        path.arcTo(outer, -90f, 180f, false)
+        if (f < 0.25f) path.arcTo(ell, 90f, -180f, false) else path.arcTo(ell, 90f, 180f, false)
+        path.close()
+        c.save()
+        if (!waxing) c.scale(-1f, 1f, cx, cy)
+        p.color = ColorUtils.setAlphaComponent(light, 70)
+        p.maskFilter = android.graphics.BlurMaskFilter(s * 0.06f, android.graphics.BlurMaskFilter.Blur.OUTER)
+        c.drawPath(path, p)
+        p.maskFilter = null
+        p.color = light
+        c.drawPath(path, p)
+        c.restore()
+        return b
+    }
 }

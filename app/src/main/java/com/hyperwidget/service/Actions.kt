@@ -12,6 +12,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.provider.Settings
+import android.view.KeyEvent
 import android.widget.Toast
 import com.hyperwidget.core.Prefs
 import com.hyperwidget.core.Settings as HSettings
@@ -53,7 +54,13 @@ class ActionReceiver : BroadcastReceiver() {
             "bright" -> { Toggles.autoBrightness(ctx); Toggles.refresh(ctx) }
             "todo_toggle" -> { Todos.toggle(ctx, arg); Widgets.update(ctx, Kind.TODO) }
             "photo_next" -> { Photos.step(ctx, widgetId); Widgets.update(ctx, Kind.PHOTO, intArrayOf(widgetId)) }
-            "media_prev", "media_toggle", "media_next" -> { MediaControl.send(ctx, intent.action!!); }
+            "media_prev", "media_toggle", "media_next" -> {
+                MediaControl.send(ctx, intent.action!!)
+                val pending = goAsync()
+                Thread {
+                    try { Thread.sleep(900); Widgets.update(ctx, Kind.MUSIC) } finally { pending.finish() }
+                }.start()
+            }
         }
     }
 }
@@ -129,7 +136,15 @@ object MediaControl {
     fun send(ctx: Context, action: String) {
         val c = best(controllers(ctx))
         if (c == null) {
-            Toast.makeText(ctx, "Chưa có ứng dụng nào đang phát nhạc", Toast.LENGTH_SHORT).show()
+            // No notification access (standard edition): send a media key to whatever app owns playback.
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val code = when (action) {
+                "media_prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                "media_next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            }
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             return
         }
         val t = c.transportControls

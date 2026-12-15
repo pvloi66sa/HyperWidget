@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Extra capabilities of the "full" edition. Google Play Protect's enhanced fraud
+     protection blocks sideloading apps that declare a notification listener in some
+     countries (including Vietnam), so these live only here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
+    <application>
+        <service android:name=".service.LiveService" android:exported="true" android:label="@string/live_service"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+    </application>
+</manifest>
