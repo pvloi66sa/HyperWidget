@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <ImageView android:id="@+id/p_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <ImageView android:id="@+id/p_shade" android:layout_width="match_parent" android:layout_height="72dp" android:layout_gravity="bottom" android:scaleType="fitXY" android:src="@drawable/w_shade_bottom" />
+    <LinearLayout android:id="@+id/p_cap" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:padding="12dp">
+        <TextView android:id="@+id/p_day" style="@style/W.Text.Title" android:textSize="15sp" android:shadowColor="#66000000" android:shadowRadius="4" android:text="Thứ Ba" />
+        <TextView android:id="@+id/p_date" style="@style/W.Text" android:layout_marginTop="1dp" android:textColor="#E6FFFFFF" android:textSize="11sp" android:shadowColor="#66000000" android:shadowRadius="4" android:text="15 tháng 12 · 7/11 ÂL" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/p_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+        <ImageView android:id="@+id/p_empty_icon" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/ic_image" />
+        <TextView android:id="@+id/p_empty_text" style="@style/W.Text.Medium" android:layout_marginTop="8dp" android:text="Chọn ảnh yêu thích" />
+    </LinearLayout>
+</FrameLayout>

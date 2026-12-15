@@ -1,54 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <application android:label="@string/app_name" android:icon="@android:drawable/ic_menu_today"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="true">
-        <activity android:name=".MainActivity" android:exported="true">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.Hyper">
+
+        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <receiver android:name=".W1" android:exported="true" android:label="@string/n1">
+        <activity android:name=".ui.NoteEditActivity" android:exported="false" android:theme="@style/Theme.Hyper.Dialog"
+            android:excludeFromRecents="true" android:taskAffinity="" android:windowSoftInputMode="adjustResize|stateVisible" />
+        <activity android:name=".ui.QuickTodoActivity" android:exported="false" android:theme="@style/Theme.Hyper.Dialog"
+            android:excludeFromRecents="true" android:taskAffinity="" android:windowSoftInputMode="adjustResize|stateVisible" />
+        <activity android:name=".service.LaunchActivity" android:exported="false" android:theme="@style/Theme.Hyper.Invisible"
+            android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" />
+
+        <receiver android:name=".service.ActionReceiver" android:exported="false" />
+        <receiver android:name=".service.TickReceiver" android:exported="false" />
+        <receiver android:name=".service.SystemEventReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="android.intent.action.DATE_CHANGED"/>
-                <action android:name="android.intent.action.TIME_SET"/>
-                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w1_info"/>
         </receiver>
-        <receiver android:name=".W2" android:exported="true" android:label="@string/n2">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w2_info"/>
+
+        <service android:name=".service.LiveService" android:exported="true" android:label="@string/live_service"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+
+        <receiver android:name=".widget.W1" android:exported="true" android:label="@string/wn_clock_weather">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_clock_weather" />
         </receiver>
-        <receiver android:name=".W3" android:exported="true" android:label="@string/n3">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w3_info"/>
+        <receiver android:name=".widget.W2" android:exported="true" android:label="@string/wn_overview">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_overview" />
         </receiver>
-        <receiver android:name=".W4" android:exported="true" android:label="@string/n4">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_info"/>
+        <receiver android:name=".widget.W3" android:exported="true" android:label="@string/wn_lunar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_lunar" />
         </receiver>
-        <receiver android:name=".W5" android:exported="true" android:label="@string/n5">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w5_info"/>
+        <receiver android:name=".widget.StackClockWidget" android:exported="true" android:label="@string/wn_stack">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_stack" />
         </receiver>
-        <receiver android:name=".W6" android:exported="true" android:label="@string/n6">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w6_info"/>
+        <receiver android:name=".widget.AnalogClockWidget" android:exported="true" android:label="@string/wn_analog">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_analog" />
+        </receiver>
+        <receiver android:name=".widget.W6" android:exported="true" android:label="@string/wn_month">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_month" />
+        </receiver>
+        <receiver android:name=".widget.BlocWidget" android:exported="true" android:label="@string/wn_bloc">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_bloc" />
+        </receiver>
+        <receiver android:name=".widget.W4" android:exported="true" android:label="@string/wn_vertical">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_vertical" />
+        </receiver>
+        <receiver android:name=".widget.W5" android:exported="true" android:label="@string/wn_strip">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_strip" />
+        </receiver>
+        <receiver android:name=".widget.WorldClockWidget" android:exported="true" android:label="@string/wn_world">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_world" />
+        </receiver>
+        <receiver android:name=".widget.WeatherWidget" android:exported="true" android:label="@string/wn_weather">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_weather" />
+        </receiver>
+        <receiver android:name=".widget.WeatherSmallWidget" android:exported="true" android:label="@string/wn_weather_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_weather_small" />
+        </receiver>
+        <receiver android:name=".widget.ForecastWidget" android:exported="true" android:label="@string/wn_forecast">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_forecast" />
+        </receiver>
+        <receiver android:name=".widget.AirWidget" android:exported="true" android:label="@string/wn_air">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_air" />
+        </receiver>
+        <receiver android:name=".widget.BatteryWidget" android:exported="true" android:label="@string/wn_battery">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_battery" />
+        </receiver>
+        <receiver android:name=".widget.SystemWidget" android:exported="true" android:label="@string/wn_system">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_system" />
+        </receiver>
+        <receiver android:name=".widget.TogglesWidget" android:exported="true" android:label="@string/wn_toggles">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_toggles" />
+        </receiver>
+        <receiver android:name=".widget.ShortcutsWidget" android:exported="true" android:label="@string/wn_shortcuts">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_shortcuts" />
+        </receiver>
+        <receiver android:name=".widget.ShortcutsMiniWidget" android:exported="true" android:label="@string/wn_shortcuts_mini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_shortcuts_mini" />
+        </receiver>
+        <receiver android:name=".widget.UsageWidget" android:exported="true" android:label="@string/wn_usage">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_usage" />
+        </receiver>
+        <receiver android:name=".widget.NoteWidget" android:exported="true" android:label="@string/wn_note">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_note" />
+        </receiver>
+        <receiver android:name=".widget.TodoWidget" android:exported="true" android:label="@string/wn_todo">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_todo" />
+        </receiver>
+        <receiver android:name=".widget.CountdownWidget" android:exported="true" android:label="@string/wn_countdown">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_countdown" />
+        </receiver>
+        <receiver android:name=".widget.EventsWidget" android:exported="true" android:label="@string/wn_events">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_events" />
+        </receiver>
+        <receiver android:name=".widget.AgendaWidget" android:exported="true" android:label="@string/wn_agenda">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_agenda" />
+        </receiver>
+        <receiver android:name=".widget.MusicWidget" android:exported="true" android:label="@string/wn_music">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_music" />
+        </receiver>
+        <receiver android:name=".widget.ContactsWidget" android:exported="true" android:label="@string/wn_contacts">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_contacts" />
+        </receiver>
+        <receiver android:name=".widget.PhotoWidget" android:exported="true" android:label="@string/wn_photo">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_photo" />
+        </receiver>
+        <receiver android:name=".widget.SearchWidget" android:exported="true" android:label="@string/wn_search">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_search" />
         </receiver>
     </application>
 </manifest>

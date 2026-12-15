@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <TextView android:id="@+id/brand" style="@style/W.Text.Tiny" android:layout_gravity="center_horizontal" android:layout_marginTop="44dp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.12" android:text="HYPER" />
+    <LinearLayout android:id="@+id/date_box" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|bottom"
+        android:layout_marginBottom="38dp" android:gravity="center" android:orientation="vertical">
+        <TextView android:id="@+id/date" style="@style/W.Text.Medium" android:textSize="11sp" android:textColor="#FF3482FF" android:text="T3 15" />
+        <TextView android:id="@+id/lunar" style="@style/W.Text.Tiny" android:layout_marginTop="1dp" android:textSize="9sp" android:text="7/11 ÂL" />
+    </LinearLayout>
+    <AnalogClock android:id="@+id/clock" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="10dp"
+        android:dial="@drawable/clock_dial" android:hand_hour="@drawable/clock_hour" android:hand_minute="@drawable/clock_minute" />
+</FrameLayout>

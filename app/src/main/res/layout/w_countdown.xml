@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <ImageView android:id="@+id/cd_shine" style="@style/W.Bg" android:src="@drawable/w_shine" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/cd_emoji" style="@style/W.Text" android:textSize="24sp" android:text="🧧" />
+            <TextView android:id="@+id/cd_kind" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:gravity="end" android:textColor="#CCFFFFFF" android:text="ĐẾM NGƯỢC" android:letterSpacing="0.08" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <TextView android:id="@+id/cd_pre" style="@style/W.Text" android:textColor="#D9FFFFFF" android:textSize="12sp" android:text="Còn" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="true">
+            <TextView android:id="@+id/cd_days" style="@style/W.Text.Heavy" android:textSize="46sp" android:text="64" />
+            <TextView android:id="@+id/cd_unit" style="@style/W.Text.Medium" android:layout_marginStart="5dp" android:textSize="15sp" android:text="ngày" />
+        </LinearLayout>
+        <TextView android:id="@+id/cd_title" style="@style/W.Text.Title" android:layout_marginTop="4dp" android:textSize="14sp" android:text="Tết Đinh Mùi" />
+        <TextView android:id="@+id/cd_date" style="@style/W.Text" android:layout_marginTop="2dp" android:textColor="#D9FFFFFF" android:textSize="11sp" android:text="Thứ Bảy, 6/2/2027" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="10dp" android:paddingBottom="8dp">
+        <LinearLayout android:id="@+id/trow0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/tc0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb0" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti0" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl0" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tc1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb1" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti1" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl1" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tc2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb2" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti2" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl2" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tc3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb3" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti3" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl3" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/trow1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/tc4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb4" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti4" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl4" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tc5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb5" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti5" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl5" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tc6" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb6" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti6" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl6" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tc7" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+                    <ImageView android:id="@+id/tb7" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#33FFFFFF" />
+                    <ImageView android:id="@+id/ti7" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/ic_flashlight" />
+                </FrameLayout>
+                <TextView android:id="@+id/tl7" style="@style/W.Text" android:layout_marginTop="5dp" android:textSize="10.5sp" android:text="Đèn pin" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

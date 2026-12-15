@@ -1,10 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="app_name">Widget Studio</string>
-<string name="n1">Widget Studio · Tối giản 4x2</string>
-<string name="n2">Widget Studio · Chi tiết 4x2</string>
-<string name="n3">Widget Studio · Lịch âm nổi bật 4x2</string>
-<string name="n4">Widget Studio · Dọc 2x4</string>
-<string name="n5">Widget Studio · Dải mini 4x1</string>
-<string name="n6">Widget Studio · Lịch tháng âm dương 2x2</string>
+    <string name="app_name">HyperWidget</string>
+    <string name="live_service">Đồng bộ widget theo thời gian thực</string>
+    <string name="wn_clock_weather">Đồng hồ &amp; Thời tiết</string>
+    <string name="wn_overview">Tổng quan hôm nay</string>
+    <string name="wn_lunar">Lịch âm</string>
+    <string name="wn_stack">Đồng hồ xếp chồng</string>
+    <string name="wn_analog">Đồng hồ kim</string>
+    <string name="wn_month">Lịch tháng</string>
+    <string name="wn_bloc">Lịch bloc</string>
+    <string name="wn_vertical">Đồng hồ dọc</string>
+    <string name="wn_strip">Dải mini</string>
+    <string name="wn_world">Giờ thế giới</string>
+    <string name="wn_weather">Thời tiết</string>
+    <string name="wn_weather_small">Thời tiết nhỏ</string>
+    <string name="wn_forecast">Dự báo 7 ngày</string>
+    <string name="wn_air">Chất lượng không khí</string>
+    <string name="wn_battery">Pin</string>
+    <string name="wn_system">Hệ thống</string>
+    <string name="wn_toggles">Công tắc nhanh</string>
+    <string name="wn_shortcuts">Phím tắt Xiaomi</string>
+    <string name="wn_shortcuts_mini">Phím tắt mini</string>
+    <string name="wn_usage">Thời gian sử dụng</string>
+    <string name="wn_note">Ghi chú</string>
+    <string name="wn_todo">Việc cần làm</string>
+    <string name="wn_countdown">Đếm ngược</string>
+    <string name="wn_events">Sự kiện sắp tới</string>
+    <string name="wn_agenda">Lịch trình</string>
+    <string name="wn_music">Trình phát nhạc</string>
+    <string name="wn_contacts">Liên hệ nhanh</string>
+    <string name="wn_photo">Khung ảnh</string>
+    <string name="wn_search">Thanh tìm kiếm</string>
 </resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingBottom="8dp">
+            <ImageView android:id="@+id/wc_icon" style="@style/W.Icon" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_globe" />
+            <TextView android:id="@+id/wc_title" style="@style/W.Text.Medium" android:layout_marginStart="6dp" android:textSize="13sp" android:text="Giờ thế giới" />
+            <TextView android:id="@+id/wc_local" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:gravity="end" android:text="Hà Nội 09:41" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <FrameLayout android:id="@+id/z0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" >
+                <ImageView android:id="@+id/zt0" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#29FFFFFF" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="8dp">
+                    <TextView android:id="@+id/zc0" style="@style/W.Text.Medium" android:layout_width="match_parent" android:textSize="12sp" android:text="Tokyo" />
+                    <TextClock android:id="@+id/zk0" style="@style/W.Text" android:layout_width="match_parent" android:layout_marginTop="4dp" android:fontFamily="sans-serif-light" android:textSize="24sp"
+                        android:format12Hour="h:mm" android:format24Hour="HH:mm" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="26sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+                        <ImageView android:id="@+id/zi0" android:layout_width="13dp" android:layout_height="13dp" android:src="@drawable/wx_clear_day" />
+                        <TextView android:id="@+id/zo0" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:text="+2 giờ" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/zd0" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Hôm nay" />
+                </LinearLayout>
+            </FrameLayout>
+            <FrameLayout android:id="@+id/z1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp">
+                <ImageView android:id="@+id/zt1" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#29FFFFFF" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="8dp">
+                    <TextView android:id="@+id/zc1" style="@style/W.Text.Medium" android:layout_width="match_parent" android:textSize="12sp" android:text="Tokyo" />
+                    <TextClock android:id="@+id/zk1" style="@style/W.Text" android:layout_width="match_parent" android:layout_marginTop="4dp" android:fontFamily="sans-serif-light" android:textSize="24sp"
+                        android:format12Hour="h:mm" android:format24Hour="HH:mm" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="26sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+                        <ImageView android:id="@+id/zi1" android:layout_width="13dp" android:layout_height="13dp" android:src="@drawable/wx_clear_day" />
+                        <TextView android:id="@+id/zo1" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:text="+2 giờ" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/zd1" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Hôm nay" />
+                </LinearLayout>
+            </FrameLayout>
+            <FrameLayout android:id="@+id/z2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp">
+                <ImageView android:id="@+id/zt2" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#29FFFFFF" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="8dp">
+                    <TextView android:id="@+id/zc2" style="@style/W.Text.Medium" android:layout_width="match_parent" android:textSize="12sp" android:text="Tokyo" />
+                    <TextClock android:id="@+id/zk2" style="@style/W.Text" android:layout_width="match_parent" android:layout_marginTop="4dp" android:fontFamily="sans-serif-light" android:textSize="24sp"
+                        android:format12Hour="h:mm" android:format24Hour="HH:mm" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="26sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+                        <ImageView android:id="@+id/zi2" android:layout_width="13dp" android:layout_height="13dp" android:src="@drawable/wx_clear_day" />
+                        <TextView android:id="@+id/zo2" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:text="+2 giờ" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/zd2" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Hôm nay" />
+                </LinearLayout>
+            </FrameLayout>
+            <FrameLayout android:id="@+id/z3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp">
+                <ImageView android:id="@+id/zt3" style="@style/W.Bg" android:src="@drawable/w_tile" android:tint="#29FFFFFF" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="8dp">
+                    <TextView android:id="@+id/zc3" style="@style/W.Text.Medium" android:layout_width="match_parent" android:textSize="12sp" android:text="Tokyo" />
+                    <TextClock android:id="@+id/zk3" style="@style/W.Text" android:layout_width="match_parent" android:layout_marginTop="4dp" android:fontFamily="sans-serif-light" android:textSize="24sp"
+                        android:format12Hour="h:mm" android:format24Hour="HH:mm" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="26sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+                        <ImageView android:id="@+id/zi3" android:layout_width="13dp" android:layout_height="13dp" android:src="@drawable/wx_clear_day" />
+                        <TextView android:id="@+id/zo3" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:text="+2 giờ" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/zd3" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Hôm nay" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

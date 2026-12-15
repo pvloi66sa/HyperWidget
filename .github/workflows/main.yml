@@ -1,21 +1,39 @@
 name: Build APK
+
 on:
   push:
+  pull_request:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.7
-      - run: gradle assembleDebug --stacktrace
+          java-version: 21
+
+      - name: Android SDK (Android 17 / API 37.2)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37.2" "build-tools;36.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK + lunar calendar tests
+        run: ./gradlew assembleRelease testDebugUnitTest --tests '*LunarTest*' --stacktrace
+
+      - name: Name the APK
+        run: |
+          V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/HyperWidget-$V.apk"
+
       - uses: actions/upload-artifact@v4
         with:
           name: HyperWidget-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist/*.apk

@@ -1,9 +1,63 @@
-# Widget Studio (HyperOS)
-Widget đồng hồ + thời tiết (Open-Meteo) + lịch âm. 5 mẫu: Tối giản, Chi tiết, Lịch âm nổi bật, Dọc 2x4, Dải mini 4x1.
+# HyperWidget
 
-## Lấy file APK bằng GitHub (không cần Android Studio)
-1. Tạo repo mới trên github.com, rồi "uploading an existing file" và kéo thả TOÀN BỘ nội dung đã giải nén (nhớ có thư mục .github).
-   Nếu thư mục .github không lên: Add file > Create new file, đặt tên `.github/workflows/build.yml`, dán nội dung file đó.
-2. Vào tab Actions > "Build APK" > Run workflow (hoặc tự chạy sau khi commit).
-3. Chờ 3-6 phút, mở lần chạy xong, tải "HyperWidget-apk" ở mục Artifacts, giải nén ra app-debug.apk.
-4. Chép vào điện thoại, cài (cho phép cài từ nguồn không rõ).
+Bộ **29 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
+
+<p>
+<img src="docs/widgets-clock.webp" width="49%"> <img src="docs/widgets-weather.webp" width="49%">
+<img src="docs/widgets-system.webp" width="49%"> <img src="docs/widgets-tools.webp" width="49%">
+</p>
+
+## Danh sách widget
+
+| Nhóm | Widget |
+|---|---|
+| **Đồng hồ & Lịch** | Đồng hồ & Thời tiết 4×2 · Tổng quan hôm nay 4×2 · Lịch âm (can chi, tiết khí, giờ hoàng đạo) 4×2 · Đồng hồ xếp chồng 2×2 · Đồng hồ kim 2×2 · Lịch tháng âm dương 4×4 · Lịch bloc kèm ca dao mỗi ngày 2×3 · Đồng hồ dọc 2×4 · Dải mini 4×1 · Giờ thế giới 4×2 |
+| **Thời tiết** | Thời tiết 4×2 (dự báo theo giờ) · Thời tiết nhỏ 2×2 · Dự báo 7 ngày 4×4 · Chất lượng không khí (AQI, PM2.5) 2×2 |
+| **Hệ thống** | Pin 2×2 · Hệ thống (pin, RAM, bộ nhớ, nút Dọn dẹp) 4×2 · Công tắc nhanh 4×2 · Phím tắt Xiaomi 4×2 · Phím tắt mini 4×1 · Thời gian sử dụng 4×2 |
+| **Tiện ích** | Ghi chú dán màu 2×2 · Việc cần làm 2×2 · Đếm ngược (Tết hoặc ngày bạn chọn) 2×2 · Sự kiện sắp tới 4×2 · Lịch trình (lấy từ ứng dụng Lịch) 4×2 |
+| **Giải trí & Liên lạc** | Trình phát nhạc (bìa album, điều khiển) 4×2 · Liên hệ nhanh 4×1 · Khung ảnh 2×2 · Thanh tìm kiếm 4×1 |
+
+Một số điểm đáng chú ý:
+
+- **5 kiểu giao diện**: Kính mờ (màu chữ tự đổi theo độ sáng của hình nền), Sáng, Tối, Tự động, Màu hình nền. Chỉnh được độ đậm của nền và chọn 8 màu nhấn.
+- **Âm lịch Việt Nam** theo thuật toán Hồ Ngọc Đức (múi giờ UTC+7): can chi, tháng đủ/thiếu, tháng nhuận, tiết khí, giờ hoàng đạo, các ngày lễ âm và dương lịch, đếm ngược đến Tết.
+- **Thời tiết** lấy từ Open-Meteo (miễn phí, không cần tài khoản): nhiệt độ hiện tại, theo giờ, 7 ngày, biên độ nhiệt, AQI. Chọn vị trí theo GPS hoặc tìm thành phố bất kỳ.
+- **Phím tắt Xiaomi**: Dọn dẹp, Bảo mật, Quét mã, Ghi âm, Mi Home, Mi Remote, Chủ đề… cùng Zalo, MoMo, Shopee, Grab. Nếu máy không có ứng dụng Xiaomi tương ứng, widget mở ứng dụng thay thế.
+- **Đồng bộ tức thì**: khi bật "Truy cập thông báo", widget pin, công tắc và nhạc cập nhật ngay khi trạng thái thay đổi. Ứng dụng không đọc nội dung thông báo.
+- **Không quảng cáo, không thu thập dữ liệu.** Ghi chú, việc cần làm và ảnh chỉ lưu trên điện thoại.
+
+<p>
+<img src="docs/app-0_widgets.webp" width="24%"> <img src="docs/app-1_style.webp" width="24%"> <img src="docs/app-sub_events.webp" width="24%"> <img src="docs/app-3_settings.webp" width="24%">
+</p>
+
+## Tải và cài APK (không cần Android Studio)
+
+1. Vào tab **Actions** của repo → chọn lần chạy **Build APK** mới nhất có dấu ✓ xanh (hoặc bấm **Run workflow** để build lại).
+2. Ở mục **Artifacts**, tải **HyperWidget-apk**, giải nén để lấy `HyperWidget-2.0.0.apk`.
+3. Chép file vào điện thoại và cài (cho phép cài từ nguồn không xác định).
+
+> **Lần đầu cập nhật từ bản cũ (Widget Studio 1.0):** hãy **gỡ bản cũ trước**, vì bản mới được ký bằng khóa khác. Từ bản 2.0 trở đi APK luôn được ký bằng cùng một khóa (`keystore/`), nên các lần cập nhật sau chỉ cần cài đè và widget trên màn hình chính vẫn giữ nguyên.
+
+## Thêm widget
+
+- Trong ứng dụng, mở tab **Widget** → bấm **Thêm** ở widget muốn dùng. Hoặc:
+- Ở màn hình chính, chụm hai ngón tay hoặc nhấn giữ vào khoảng trống → **Widget** → **HyperWidget** → kéo widget ra.
+
+## Thiết lập để widget chạy ổn định trên HyperOS
+
+HyperOS hạn chế ứng dụng chạy nền khá mạnh, có thể khiến widget đứng giờ hoặc không cập nhật thời tiết. Tab **Thiết lập** trong ứng dụng có nút mở thẳng từng mục:
+
+1. **Tự khởi động**: bật cho HyperWidget.
+2. **Tiết kiệm pin**: chọn *Không giới hạn*.
+3. **Quyền khác**: bật *Hiển thị cửa sổ khi chạy nền*, để chạm vào widget luôn mở được màn hình tương ứng.
+4. Khóa HyperWidget trong Đa nhiệm (nhấn giữ thẻ ứng dụng → biểu tượng ổ khóa).
+
+Những quyền sau là tùy chọn, chỉ cấp khi cần đến widget tương ứng: Vị trí, Lịch, Truy cập thông báo, Dữ liệu sử dụng, Không làm phiền, Sửa cài đặt hệ thống, Gọi điện.
+
+## Dành cho người phát triển
+
+- Android Gradle Plugin 9.5, Gradle 9.9 (dùng `./gradlew`), compileSdk Android 17 (37.2), minSdk 31, targetSdk 37, JDK 21.
+- Widget dùng `RemoteViews` thuần (layout trong `app/src/main/res/layout/w_*.xml`, phần vẽ trong `app/src/main/java/com/hyperwidget/widget/`). Ứng dụng đi kèm viết bằng Jetpack Compose.
+- Build: `./gradlew assembleRelease` (APK nằm ở `app/build/outputs/apk/release/`).
+- Kiểm thử: `./gradlew testDebugUnitTest`. `LunarTest` kiểm tra âm lịch. `WidgetSnapshots` và `AppSnapshots` dùng Robolectric để chụp ảnh toàn bộ widget và màn hình ứng dụng vào thư mục `snapshots-out/`, xem được giao diện mà không cần điện thoại.
+- `keystore/hyperwidget.jks` (mật khẩu `hyperwidget`) là khóa ký cho bản cài ngoài (sideload), giúp các lần cập nhật cài đè được lên nhau. Đừng dùng khóa này nếu phát hành lên cửa hàng ứng dụng.

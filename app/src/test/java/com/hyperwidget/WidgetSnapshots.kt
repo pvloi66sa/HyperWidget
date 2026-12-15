@@ -1,0 +1,140 @@
+package com.hyperwidget
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import com.hyperwidget.core.Prefs
+import com.hyperwidget.core.Settings
+import com.hyperwidget.core.ThemeMode
+import com.hyperwidget.widget.Kind
+import com.hyperwidget.widget.Widgets
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.TimeZone
+
+/**
+ * Renders every widget's RemoteViews onto a wallpaper and writes PNG contact sheets,
+ * so layouts can be reviewed without a device. Output: snapshots-out/.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xhdpi")
+class WidgetSnapshots {
+    private val out = File(System.getProperty("snapshots.dir") ?: "build/snapshots").apply { mkdirs() }
+
+    private fun wallpaper(w: Int, h: Int, light: Boolean): Bitmap {
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (light) {
+            p.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xFFE9EEF7.toInt(), 0xFFF6E8EC.toInt(), 0xFFE6F2EE.toInt()), null, Shader.TileMode.CLAMP)
+        } else {
+            p.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xFF1B2B6B.toInt(), 0xFF5B2A86.toInt(), 0xFFB24A5E.toInt(), 0xFFE08A3C.toInt()), null, Shader.TileMode.CLAMP)
+        }
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        p.shader = RadialGradient(w * 0.8f, h * 0.2f, w * 0.6f, 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        return b
+    }
+
+    private fun sheet(name: String, kinds: List<Kind>, setup: (Settings) -> Unit, lightWall: Boolean) {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val s = Settings(act)
+        setup(s)
+        Prefs.sp(act).edit().putBoolean("wp_light", lightWall).apply()
+        val d = act.resources.displayMetrics.density
+        val gap = (14 * d).toInt()
+        val colW = (352 * d).toInt()
+        val cols = 2
+        // layout cells: place each widget in a column flow
+        data class Cell(val k: Kind, val x: Int, val y: Int, val w: Int, val h: Int)
+        val cells = ArrayList<Cell>()
+        val colY = IntArray(cols) { gap }
+        for (k in kinds) {
+            val w = (k.defW * d).toInt()
+            val h = (k.defH * d).toInt()
+            val col = colY.indices.minBy { colY[it] }
+            cells += Cell(k, gap + col * (colW + gap), colY[col] + (16 * d).toInt(), w, h)
+            colY[col] += h + gap + (16 * d).toInt()
+        }
+        val W = gap + cols * (colW + gap)
+        val H = colY.max() + gap
+        val bmp = wallpaper(W, H, lightWall)
+        val c = Canvas(bmp)
+        val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (lightWall) 0xFF333333.toInt() else Color.WHITE; textSize = 11 * d }
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        for (cell in cells) {
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(cell.w, cell.h))
+            val v = try {
+                Widgets.preview(act, cell.k).apply(act, host)
+            } catch (e: Throwable) {
+                throw AssertionError("${cell.k} failed to apply: $e", e)
+            }
+            host.addView(v, FrameLayout.LayoutParams(cell.w, cell.h))
+            host.measure(View.MeasureSpec.makeMeasureSpec(cell.w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(cell.h, View.MeasureSpec.EXACTLY))
+            host.layout(0, 0, cell.w, cell.h)
+            c.drawText("${cell.k.title} (${cell.k.cols}×${cell.k.rows})", cell.x.toFloat(), cell.y - 5 * d, label)
+            c.save()
+            c.translate(cell.x.toFloat(), cell.y.toFloat())
+            host.draw(c)
+            c.restore()
+            root.removeView(host)
+        }
+        File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private val clock = Kind.entries.filter { it.cat == com.hyperwidget.widget.Category.CLOCK }
+    private val weather = Kind.entries.filter { it.cat == com.hyperwidget.widget.Category.WEATHER }
+    private val system = Kind.entries.filter { it.cat == com.hyperwidget.widget.Category.SYSTEM }
+    private val rest = Kind.entries.filter { it.cat == com.hyperwidget.widget.Category.TOOLS || it.cat == com.hyperwidget.widget.Category.MEDIA }
+
+    /** Picker preview images: each widget alone, dark theme, transparent corners. */
+    @Test
+    fun pickerPreviews() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Settings(act).apply { theme = ThemeMode.DARK; accent = 0; skyBackground = true; opacity = 100 }
+        val dir = File(out, "previews").apply { mkdirs() }
+        val d = act.resources.displayMetrics.density
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        for (k in Kind.entries) {
+            val w = (k.defW * d).toInt()
+            val h = (k.defH * d).toInt()
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(w, h))
+            val v = Widgets.preview(act, k).apply(act, host)
+            host.addView(v, FrameLayout.LayoutParams(w, h))
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            host.layout(0, 0, w, h)
+            val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            host.draw(Canvas(b))
+            File(dir, "wp_${k.name.lowercase()}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            root.removeView(host)
+        }
+    }
+
+    @Test fun glassClock() = sheet("glass_clock", clock, { it.theme = ThemeMode.GLASS }, false)
+    @Test fun glassWeather() = sheet("glass_weather", weather, { it.theme = ThemeMode.GLASS }, false)
+    @Test fun glassSystem() = sheet("glass_system", system, { it.theme = ThemeMode.GLASS }, false)
+    @Test fun glassRest() = sheet("glass_rest", rest, { it.theme = ThemeMode.GLASS }, false)
+    @Test fun lightClock() = sheet("light_clock", clock, { it.theme = ThemeMode.LIGHT; it.accent = 1 }, true)
+    @Test fun lightOther() = sheet("light_other", weather + system + rest, { it.theme = ThemeMode.LIGHT; it.skyBackground = false }, true)
+    @Test fun darkAll() = sheet("dark_all", Kind.entries, { it.theme = ThemeMode.DARK; it.accent = 4 }, false)
+}

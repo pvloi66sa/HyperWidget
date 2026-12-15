@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:id="@+id/c_list" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp">
+        <LinearLayout android:id="@+id/cc0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/ca0" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/cn0" style="@style/W.Text" android:layout_marginTop="4dp" android:textSize="10.5sp" android:text="Mẹ" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/cc1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/ca1" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/cn1" style="@style/W.Text" android:layout_marginTop="4dp" android:textSize="10.5sp" android:text="Mẹ" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/cc2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/ca2" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/cn2" style="@style/W.Text" android:layout_marginTop="4dp" android:textSize="10.5sp" android:text="Mẹ" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/cc3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/ca3" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/cn3" style="@style/W.Text" android:layout_marginTop="4dp" android:textSize="10.5sp" android:text="Mẹ" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/cc4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/ca4" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/cn4" style="@style/W.Text" android:layout_marginTop="4dp" android:textSize="10.5sp" android:text="Mẹ" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/c_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="horizontal" android:visibility="gone">
+        <ImageView android:id="@+id/c_empty_icon" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_person" />
+        <TextView android:id="@+id/c_empty_text" style="@style/W.Text.Medium" android:layout_marginStart="8dp" android:text="Thêm liên hệ nhanh" />
+    </LinearLayout>
+</FrameLayout>

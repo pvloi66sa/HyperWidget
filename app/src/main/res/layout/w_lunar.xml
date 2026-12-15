@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingTop="14dp" android:paddingEnd="16dp" android:paddingBottom="14dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center" android:minWidth="92dp"
+            android:orientation="vertical">
+            <TextView android:id="@+id/lmonth" style="@style/W.Text.Medium" android:textSize="12sp" android:textColor="#FFFF8A65" android:text="THÁNG MỘT" android:letterSpacing="0.08" />
+            <TextView android:id="@+id/lday" style="@style/W.Text.Heavy" android:textSize="64sp" android:textColor="#FFFF8A65" android:text="7" />
+            <TextView android:id="@+id/lyear" style="@style/W.Text.Sub" android:text="Bính Ngọ" />
+            <TextView android:id="@+id/lanimal" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Năm con Ngựa" />
+        </LinearLayout>
+        <ImageView android:id="@+id/divider" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:scaleType="fitXY" android:src="@drawable/w_line" android:tint="#33FFFFFF" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical"
+            android:orientation="vertical">
+            <TextView android:id="@+id/solar" style="@style/W.Text.Title" android:text="Thứ Ba, 15/12/2026" />
+            <TextView android:id="@+id/canchi" style="@style/W.Text.Sub" android:layout_marginTop="5dp" android:text="Ngày Quý Hợi · Tháng Canh Tý" />
+            <TextView android:id="@+id/tiet" style="@style/W.Text.Sub" android:layout_marginTop="3dp" android:text="Tiết Đại tuyết" />
+            <TextView android:id="@+id/hd_label" style="@style/W.Text.Tiny" android:layout_marginTop="7dp" android:text="GIỜ HOÀNG ĐẠO" android:letterSpacing="0.06" />
+            <TextView android:id="@+id/hoangdao" style="@style/W.Text" android:layout_marginTop="3dp" android:textSize="12sp" android:maxLines="2" android:lineSpacingExtra="2dp" android:text="Tý (23-1), Sửu (1-3), Mão (5-7), Ngọ (11-13), Thân (15-17), Dậu (17-19)" />
+            <TextView android:id="@+id/event" style="@style/W.Text.Medium" android:layout_marginTop="6dp" android:textSize="12sp" android:textColor="#FFFF8A65" android:text="Rằm còn 8 ngày" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:id="@+id/aq_icon" android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ic_wind" />
+            <TextView android:id="@+id/aq_title" style="@style/W.Text.Medium" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="5dp" android:textSize="12sp" android:text="Không khí · Hà Nội" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="2dp">
+            <ImageView android:id="@+id/gauge" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical">
+                <TextView android:id="@+id/aqi" style="@style/W.Text" android:fontFamily="sans-serif-medium" android:textSize="30sp" android:text="68" />
+                <TextView android:id="@+id/aq_unit" style="@style/W.Text.Tiny" android:textSize="9sp" android:text="US AQI" />
+            </LinearLayout>
+        </FrameLayout>
+        <TextView android:id="@+id/aq_level" style="@style/W.Text.Medium" android:layout_gravity="center_horizontal" android:textSize="13sp" android:text="Trung bình" />
+        <TextView android:id="@+id/aq_pm" style="@style/W.Text.Tiny" android:layout_gravity="center_horizontal" android:layout_marginTop="2dp" android:text="PM2.5 · 21 µg/m³" />
+    </LinearLayout>
+</FrameLayout>

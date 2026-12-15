@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- wide widget (clock) -->
+    <path android:pathData="M37,33h34a5,5 0,0 1,5 5v10a5,5 0,0 1,-5 5h-34a5,5 0,0 1,-5 -5v-10a5,5 0,0 1,5 -5z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M39,43.2h4.2M46,39.5v7.4M48.6,39.5h4.4v7.4" android:strokeColor="#FF3D6BFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M67.5,43a4.2,4.2 0,1 1,-8.4 0a4.2,4.2 0,1 1,8.4 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="59" android:startY="39" android:endX="68" android:endY="47" android:startColor="#FFFFD54F" android:endColor="#FFFF8F1F" />
+        </aapt:attr>
+    </path>
+    <!-- small widgets -->
+    <path android:pathData="M37,57h12a5,5 0,0 1,5 5v8a5,5 0,0 1,-5 5h-12a5,5 0,0 1,-5 -5v-8a5,5 0,0 1,5 -5z" android:fillColor="#D9FFFFFF" />
+    <path android:pathData="M59,57h12a5,5 0,0 1,5 5v8a5,5 0,0 1,-5 5h-12a5,5 0,0 1,-5 -5v-8a5,5 0,0 1,5 -5z" android:fillColor="#99FFFFFF" />
+    <path android:pathData="M43,61.5a4.5,4.5 0,1 1,-0.01 0z" android:strokeColor="#FF3D6BFF" android:strokeWidth="2" />
+</vector>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:src="@drawable/sky_clear_day" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+        android:paddingStart="16dp" android:paddingTop="14dp" android:paddingEnd="16dp" android:paddingBottom="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:id="@+id/place" style="@style/W.Text.Medium" android:textSize="14sp" android:text="Hà Nội" />
+                    <ImageView android:id="@+id/nav" android:layout_width="12dp" android:layout_height="12dp" android:layout_marginStart="4dp" android:src="@drawable/ic_nav" />
+                </LinearLayout>
+                <TextView android:id="@+id/temp" style="@style/W.Text" android:fontFamily="sans-serif-light" android:textSize="50sp" android:letterSpacing="-0.03" android:text="28°" />
+                <TextView android:id="@+id/details" style="@style/W.Text.Sub" android:textSize="11sp" android:text="Cảm giác 31° · Ẩm 72% · Gió 9 km/h" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:orientation="vertical">
+                <ImageView android:id="@+id/wx_icon" android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/cond" style="@style/W.Text.Medium" android:layout_marginTop="2dp" android:textSize="13sp" android:text="Nắng nhẹ" />
+                <TextView android:id="@+id/hilo" style="@style/W.Text.Sub" android:layout_marginTop="2dp" android:textSize="11sp" android:text="C:31° T:23°" />
+            </LinearLayout>
+        </LinearLayout>
+        <ImageView android:id="@+id/div1" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="10dp" android:scaleType="fitXY" android:src="@drawable/w_line" android:tint="#33FFFFFF" />
+        <LinearLayout android:id="@+id/hours_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical">
+            <LinearLayout android:id="@+id/hours" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/hc0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/ht0" style="@style/W.Text.Tiny" android:textSize="11sp" android:text="14h" />
+                <ImageView android:id="@+id/hi0" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginTop="4dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/hv0" style="@style/W.Text.Medium" android:layout_marginTop="3dp" android:textSize="13sp" android:text="28°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/hc1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/ht1" style="@style/W.Text.Tiny" android:textSize="11sp" android:text="15h" />
+                <ImageView android:id="@+id/hi1" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginTop="4dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/hv1" style="@style/W.Text.Medium" android:layout_marginTop="3dp" android:textSize="13sp" android:text="27°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/hc2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/ht2" style="@style/W.Text.Tiny" android:textSize="11sp" android:text="16h" />
+                <ImageView android:id="@+id/hi2" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginTop="4dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/hv2" style="@style/W.Text.Medium" android:layout_marginTop="3dp" android:textSize="13sp" android:text="26°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/hc3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/ht3" style="@style/W.Text.Tiny" android:textSize="11sp" android:text="17h" />
+                <ImageView android:id="@+id/hi3" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginTop="4dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/hv3" style="@style/W.Text.Medium" android:layout_marginTop="3dp" android:textSize="13sp" android:text="25°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/hc4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/ht4" style="@style/W.Text.Tiny" android:textSize="11sp" android:text="18h" />
+                <ImageView android:id="@+id/hi4" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginTop="4dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/hv4" style="@style/W.Text.Medium" android:layout_marginTop="3dp" android:textSize="13sp" android:text="24°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/hc5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/ht5" style="@style/W.Text.Tiny" android:textSize="11sp" android:text="19h" />
+                <ImageView android:id="@+id/hi5" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginTop="4dp" android:src="@drawable/wx_partly_day" />
+                <TextView android:id="@+id/hv5" style="@style/W.Text.Medium" android:layout_marginTop="3dp" android:textSize="13sp" android:text="23°" />
+            </LinearLayout>
+        </LinearLayout>
+        </LinearLayout>
+        <ImageView android:id="@+id/div2" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:scaleType="fitXY" android:src="@drawable/w_line" android:tint="#33FFFFFF" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:orientation="vertical">
+            <LinearLayout android:id="@+id/dr0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/dn0" style="@style/W.Text.Medium" android:layout_width="58dp" android:textSize="13sp" android:text="Thứ Tư" />
+                <ImageView android:id="@+id/di0" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wx_rain" />
+                <TextView android:id="@+id/dp0" style="@style/W.Text.Tiny" android:layout_width="34dp" android:layout_marginStart="2dp" android:textColor="#FF9FD3FF" android:text="70%" />
+                <TextView android:id="@+id/dl0" style="@style/W.Text.Sub" android:layout_width="34dp" android:gravity="end" android:textSize="13sp" android:text="22°" />
+                <ImageView android:id="@+id/db0" android:layout_width="0dp" android:layout_height="5dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY" />
+                <TextView android:id="@+id/dh0" style="@style/W.Text.Medium" android:layout_width="30dp" android:gravity="end" android:textSize="13sp" android:text="31°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dr1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/dn1" style="@style/W.Text.Medium" android:layout_width="58dp" android:textSize="13sp" android:text="Thứ Tư" />
+                <ImageView android:id="@+id/di1" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wx_rain" />
+                <TextView android:id="@+id/dp1" style="@style/W.Text.Tiny" android:layout_width="34dp" android:layout_marginStart="2dp" android:textColor="#FF9FD3FF" android:text="70%" />
+                <TextView android:id="@+id/dl1" style="@style/W.Text.Sub" android:layout_width="34dp" android:gravity="end" android:textSize="13sp" android:text="22°" />
+                <ImageView android:id="@+id/db1" android:layout_width="0dp" android:layout_height="5dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY" />
+                <TextView android:id="@+id/dh1" style="@style/W.Text.Medium" android:layout_width="30dp" android:gravity="end" android:textSize="13sp" android:text="31°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dr2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/dn2" style="@style/W.Text.Medium" android:layout_width="58dp" android:textSize="13sp" android:text="Thứ Tư" />
+                <ImageView android:id="@+id/di2" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wx_rain" />
+                <TextView android:id="@+id/dp2" style="@style/W.Text.Tiny" android:layout_width="34dp" android:layout_marginStart="2dp" android:textColor="#FF9FD3FF" android:text="70%" />
+                <TextView android:id="@+id/dl2" style="@style/W.Text.Sub" android:layout_width="34dp" android:gravity="end" android:textSize="13sp" android:text="22°" />
+                <ImageView android:id="@+id/db2" android:layout_width="0dp" android:layout_height="5dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY" />
+                <TextView android:id="@+id/dh2" style="@style/W.Text.Medium" android:layout_width="30dp" android:gravity="end" android:textSize="13sp" android:text="31°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dr3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/dn3" style="@style/W.Text.Medium" android:layout_width="58dp" android:textSize="13sp" android:text="Thứ Tư" />
+                <ImageView android:id="@+id/di3" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wx_rain" />
+                <TextView android:id="@+id/dp3" style="@style/W.Text.Tiny" android:layout_width="34dp" android:layout_marginStart="2dp" android:textColor="#FF9FD3FF" android:text="70%" />
+                <TextView android:id="@+id/dl3" style="@style/W.Text.Sub" android:layout_width="34dp" android:gravity="end" android:textSize="13sp" android:text="22°" />
+                <ImageView android:id="@+id/db3" android:layout_width="0dp" android:layout_height="5dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY" />
+                <TextView android:id="@+id/dh3" style="@style/W.Text.Medium" android:layout_width="30dp" android:gravity="end" android:textSize="13sp" android:text="31°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dr4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/dn4" style="@style/W.Text.Medium" android:layout_width="58dp" android:textSize="13sp" android:text="Thứ Tư" />
+                <ImageView android:id="@+id/di4" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wx_rain" />
+                <TextView android:id="@+id/dp4" style="@style/W.Text.Tiny" android:layout_width="34dp" android:layout_marginStart="2dp" android:textColor="#FF9FD3FF" android:text="70%" />
+                <TextView android:id="@+id/dl4" style="@style/W.Text.Sub" android:layout_width="34dp" android:gravity="end" android:textSize="13sp" android:text="22°" />
+                <ImageView android:id="@+id/db4" android:layout_width="0dp" android:layout_height="5dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY" />
+                <TextView android:id="@+id/dh4" style="@style/W.Text.Medium" android:layout_width="30dp" android:gravity="end" android:textSize="13sp" android:text="31°" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dr5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/dn5" style="@style/W.Text.Medium" android:layout_width="58dp" android:textSize="13sp" android:text="Thứ Tư" />
+                <ImageView android:id="@+id/di5" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wx_rain" />
+                <TextView android:id="@+id/dp5" style="@style/W.Text.Tiny" android:layout_width="34dp" android:layout_marginStart="2dp" android:textColor="#FF9FD3FF" android:text="70%" />
+                <TextView android:id="@+id/dl5" style="@style/W.Text.Sub" android:layout_width="34dp" android:gravity="end" android:textSize="13sp" android:text="22°" />
+                <ImageView android:id="@+id/db5" android:layout_width="0dp" android:layout_height="5dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY" />
+                <TextView android:id="@+id/dh5" style="@style/W.Text.Medium" android:layout_width="30dp" android:gravity="end" android:textSize="13sp" android:text="31°" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

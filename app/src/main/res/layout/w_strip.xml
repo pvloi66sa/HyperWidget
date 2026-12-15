@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="18dp" android:paddingEnd="16dp">
+        <TextClock android:id="@+id/clock" style="@style/W.Text.Clock" android:textSize="32sp" android:format12Hour="h:mm" android:format24Hour="HH:mm" />
+        <ImageView android:id="@+id/divider" android:layout_width="1dp" android:layout_height="28dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+            android:scaleType="fitXY" android:src="@drawable/w_line" android:tint="#33FFFFFF" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/date" style="@style/W.Text.Medium" android:textSize="14sp" android:text="Thứ Ba, 15/12" />
+            <TextView android:id="@+id/lunar" style="@style/W.Text.Sub" android:layout_marginTop="3dp" android:text="7/11 · Quý Hợi" />
+        </LinearLayout>
+        <ImageView android:id="@+id/wx_icon" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/wx_partly_day" />
+        <TextView android:id="@+id/temp" style="@style/W.Text" android:layout_marginStart="6dp" android:fontFamily="sans-serif-light" android:textSize="24sp" android:text="28°" />
+    </LinearLayout>
+</FrameLayout>
