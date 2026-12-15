@@ -7,7 +7,7 @@
             <ImageView android:id="@+id/s_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_search" />
             <TextView android:id="@+id/s_hint" style="@style/W.Text" android:layout_marginStart="10dp" android:textSize="15sp" android:text="Tìm kiếm trên web" />
         </LinearLayout>
-        <ImageView android:id="@+id/s_mic" android:layout_width="40dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_mic" />
-        <ImageView android:id="@+id/s_lens" android:layout_width="40dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_lens" />
+        <ImageView android:id="@+id/s_mic" android:contentDescription="Tìm bằng giọng nói" android:layout_width="40dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_mic" />
+        <ImageView android:id="@+id/s_lens" android:contentDescription="Tìm bằng hình ảnh" android:layout_width="40dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_lens" />
     </LinearLayout>
 </FrameLayout>

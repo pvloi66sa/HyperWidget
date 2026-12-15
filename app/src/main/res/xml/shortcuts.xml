@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="todos" android:enabled="true" android:icon="@drawable/sc_checklist"
+        android:shortcutShortLabel="@string/sc_todos" android:shortcutLongLabel="@string/sc_todos">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.hyperwidget"
+            android:targetClass="com.hyperwidget.ui.MainActivity" android:data="hyper://app/todos" />
+    </shortcut>
+    <shortcut android:shortcutId="notes" android:enabled="true" android:icon="@drawable/sc_note"
+        android:shortcutShortLabel="@string/sc_notes" android:shortcutLongLabel="@string/sc_notes">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.hyperwidget"
+            android:targetClass="com.hyperwidget.ui.MainActivity" android:data="hyper://app/notes" />
+    </shortcut>
+    <shortcut android:shortcutId="events" android:enabled="true" android:icon="@drawable/sc_event"
+        android:shortcutShortLabel="@string/sc_events" android:shortcutLongLabel="@string/sc_events">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.hyperwidget"
+            android:targetClass="com.hyperwidget.ui.MainActivity" android:data="hyper://app/events" />
+    </shortcut>
+    <shortcut android:shortcutId="weather" android:enabled="true" android:icon="@drawable/sc_sun"
+        android:shortcutShortLabel="@string/sc_weather" android:shortcutLongLabel="@string/sc_weather">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.hyperwidget"
+            android:targetClass="com.hyperwidget.ui.MainActivity" android:data="hyper://app/weather" />
+    </shortcut>
+</shortcuts>

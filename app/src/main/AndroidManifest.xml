@@ -48,6 +48,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <activity android:name=".ui.NoteEditActivity" android:exported="false" android:theme="@style/Theme.Hyper.Dialog"
             android:excludeFromRecents="true" android:taskAffinity="" android:windowSoftInputMode="adjustResize|stateVisible" />

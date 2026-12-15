@@ -11,7 +11,7 @@
             </LinearLayout>
             <FrameLayout android:id="@+id/td_add" android:layout_width="28dp" android:layout_height="28dp">
                 <ImageView android:id="@+id/td_add_bg" style="@style/W.Bg" android:src="@drawable/w_tile_round" android:tint="#FF3482FF" />
-                <ImageView android:id="@+id/td_add_icon" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_add" />
+                <ImageView android:id="@+id/td_add_icon" android:contentDescription="Thêm việc" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_add" />
             </FrameLayout>
         </LinearLayout>
         <LinearLayout android:id="@+id/tr0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:gravity="center_vertical">

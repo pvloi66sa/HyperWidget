@@ -10,7 +10,7 @@
             <FrameLayout android:layout_width="wrap_content" android:layout_height="0dp" android:layout_weight="1" />
             <FrameLayout android:id="@+id/a_add" android:layout_width="28dp" android:layout_height="28dp">
                 <ImageView android:id="@+id/a_add_bg" style="@style/W.Bg" android:src="@drawable/w_tile_round" android:tint="#29FFFFFF" />
-                <ImageView android:id="@+id/a_add_icon" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_add" />
+                <ImageView android:id="@+id/a_add_icon" android:contentDescription="Thêm sự kiện" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_add" />
             </FrameLayout>
         </LinearLayout>
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">

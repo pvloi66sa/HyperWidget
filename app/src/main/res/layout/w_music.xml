@@ -19,12 +19,12 @@
             <TextView android:id="@+id/m_artist" style="@style/W.Text.Sub" android:layout_width="match_parent" android:layout_marginTop="3dp" android:text="Sơn Tùng M-TP" />
             <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <ImageView android:id="@+id/m_prev" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:padding="7dp" android:src="@drawable/ic_prev" />
+                <ImageView android:id="@+id/m_prev" android:contentDescription="Bài trước" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:padding="7dp" android:src="@drawable/ic_prev" />
                 <FrameLayout android:id="@+id/m_play_box" android:layout_width="44dp" android:layout_height="44dp">
                     <ImageView android:id="@+id/m_play_bg" style="@style/W.Bg" android:src="@drawable/w_tile_round" android:tint="#FFFFFFFF" />
-                    <ImageView android:id="@+id/m_play" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_pause" android:tint="#FF000000" />
+                    <ImageView android:id="@+id/m_play" android:contentDescription="Phát hoặc tạm dừng" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_pause" android:tint="#FF000000" />
                 </FrameLayout>
-                <ImageView android:id="@+id/m_next" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:padding="7dp" android:src="@drawable/ic_next" />
+                <ImageView android:id="@+id/m_next" android:contentDescription="Bài tiếp" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:padding="7dp" android:src="@drawable/ic_next" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -6,7 +6,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
             <ImageView android:id="@+id/n_icon" android:layout_width="13dp" android:layout_height="13dp" android:src="@drawable/ic_note" />
             <TextView android:id="@+id/n_label" style="@style/W.Text.Tiny" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="5dp" android:text="Ghi chú" />
-            <ImageView android:id="@+id/n_edit" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_edit" />
+            <ImageView android:id="@+id/n_edit" android:contentDescription="Sửa ghi chú" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_edit" />
         </LinearLayout>
         <TextView android:id="@+id/n_title" style="@style/W.Text.Title" android:layout_width="match_parent" android:layout_marginTop="8dp" android:maxLines="2" android:textSize="16sp" android:text="Đi chợ cuối tuần" />
         <TextView android:id="@+id/n_body" style="@style/W.Text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="5dp"

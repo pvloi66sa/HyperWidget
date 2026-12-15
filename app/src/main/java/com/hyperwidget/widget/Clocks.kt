@@ -122,6 +122,7 @@ object Clocks {
         rv.bg(p)
         val l = Bits.lunar(r)
         rv.text(R.id.lmonth, "THÁNG ${Lunar.monthName(l.month).uppercase()}${if (l.leap) " NHUẬN" else ""}", p.accent)
+        rv.img(R.id.lmoon, com.hyperwidget.core.Gfx.moon(r.ctx, 13f, l.day, if (p.dark) 0xFFFFE6A3.toInt() else 0xFFF5B83D.toInt(), if (p.dark) 0x33FFFFFF else 0x22000000))
         rv.text(R.id.lday, l.day.toString(), p.accent)
         rv.text(R.id.lyear, Lunar.yearCanChi(l.year), p.ink)
         rv.text(R.id.lanimal, "Năm con ${Lunar.yearAnimal(l.year)} · tháng ${if (Lunar.monthLength(l) == 30) "đủ" else "thiếu"}", p.sub)

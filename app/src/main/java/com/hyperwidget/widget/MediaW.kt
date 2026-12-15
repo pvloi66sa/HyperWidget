@@ -80,7 +80,7 @@ object MediaW {
             !BuildConfig.FULL && !r.preview -> {
                 rv.text(R.id.m_app, "Trình phát nhạc", p.sub)
                 rv.text(R.id.m_title, if (musicOn) "Đang phát nhạc" else "Nhạc của bạn", p.ink)
-                rv.text(R.id.m_artist, if (musicOn) "Điều khiển ứng dụng đang phát" else "Chạm để mở ứng dụng nghe nhạc", p.sub)
+                rv.text(R.id.m_artist, if (musicOn) "Điều khiển ứng dụng đang phát" else "Chạm để mở ứng dụng nhạc", p.sub)
                 rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "music"))
             }
             !granted && !r.preview -> {

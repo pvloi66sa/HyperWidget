@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_todos">Việc cần làm</string>
+    <string name="sc_notes">Ghi chú</string>
+    <string name="sc_events">Sự kiện</string>
+    <string name="sc_weather">Thời tiết</string>
+</resources>

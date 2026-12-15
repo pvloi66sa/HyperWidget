@@ -63,6 +63,7 @@ fun GalleryScreen(a: MainActivity, v: Int) {
             Header("HyperWidget", "${Kind.entries.size} widget đẹp cho HyperOS")
         }
         item { TodayHero(a, v) }
+        if (!a.getSharedPreferences("cfg", 0).getBoolean("welcome_done", false)) item { Welcome(a) }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip("Tất cả", cat < 0) { cat = -1 }
@@ -148,6 +149,25 @@ private fun TodayHero(a: MainActivity, v: Int) {
                 HeroChip("🧧 Tết còn $daysToTet ngày")
                 HeroChip("Hoàng đạo: " + Lunar.gioHoangDao(l.jd).joinToString(", ") { it.first })
             }
+        }
+    }
+}
+
+@Composable
+private fun Welcome(a: MainActivity) {
+    HCard {
+        Text("Chào mừng bạn 👋", color = H.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            "1. Chọn widget bên dưới và bấm “Thêm” (hoặc nhấn giữ màn hình chính → Widget → HyperWidget).\n" +
+                "2. Vào Thiết lập → Tối ưu cho HyperOS, bật Tự khởi động và Tiết kiệm pin “Không giới hạn” để widget luôn chạy đúng giờ.\n" +
+                "3. Tab Tùy chỉnh để đổi giao diện Kính mờ, Sáng, Tối… và màu nhấn.",
+            color = H.sub, fontSize = 13.5.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp),
+        )
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill("Tối ưu HyperOS", H.accent, onClick = { a.tab.intValue = 3 }, filled = true)
+            Pill("Đã hiểu", H.sub, onClick = {
+                a.getSharedPreferences("cfg", 0).edit().putBoolean("welcome_done", true).apply()
+            })
         }
     }
 }

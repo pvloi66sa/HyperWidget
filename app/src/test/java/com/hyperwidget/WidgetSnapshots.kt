@@ -130,6 +130,37 @@ class WidgetSnapshots {
         }
     }
 
+    /** Real (non-preview) renders of widgets whose content depends on edition/permissions. */
+    @Test
+    fun liveRenders() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Settings(act).theme = ThemeMode.DARK
+        val d = act.resources.displayMetrics.density
+        val kinds = listOf(Kind.MUSIC, Kind.LUNAR, Kind.NOTE, Kind.PHOTO, Kind.CONTACTS)
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        val sheetW = (360 * d).toInt()
+        val heights = kinds.map { (it.defH * d).toInt() + (12 * d).toInt() }
+        val sheet = Bitmap.createBitmap(sheetW, heights.sum(), Bitmap.Config.ARGB_8888)
+        val c = Canvas(sheet)
+        c.drawColor(0xFF3A2F6B.toInt())
+        var y = 0
+        kinds.forEachIndexed { i, k ->
+            val w = (k.defW * d).toInt(); val h = (k.defH * d).toInt()
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(w, h))
+            val v = k.render(com.hyperwidget.widget.Rc(act, 1, k.defW, k.defH)).apply(act, host)
+            host.addView(v, FrameLayout.LayoutParams(w, h))
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            host.layout(0, 0, w, h)
+            c.save(); c.translate(0f, y.toFloat()); host.draw(c); c.restore()
+            y += heights[i]
+            root.removeView(host)
+        }
+        File(out, "live_renders.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test
     fun moonPhases() {
         val act = Robolectric.buildActivity(Activity::class.java).setup().get()
