@@ -4,6 +4,7 @@
     <string name="live_service">Đồng bộ widget theo thời gian thực</string>
     <string name="wn_stack_small">Ngăn xếp 2×2</string>
     <string name="wn_stack_wide">Ngăn xếp 4×2</string>
+    <string name="wn_stack_large">Ngăn xếp 4×4</string>
     <string name="wn_clock_weather">Đồng hồ &amp; Thời tiết</string>
     <string name="wn_overview">Tổng quan hôm nay</string>
     <string name="wn_lunar">Lịch âm</string>

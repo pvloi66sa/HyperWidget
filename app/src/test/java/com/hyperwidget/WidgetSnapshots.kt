@@ -169,7 +169,7 @@ class WidgetSnapshots {
         Settings(act).theme = ThemeMode.GLASS
         val d = act.resources.displayMetrics.density
         val k = Kind.STACK_SMALL
-        val n = com.hyperwidget.widget.Stacks.cards(act, true).size
+        val n = com.hyperwidget.widget.Stacks.cards(act, com.hyperwidget.widget.StackSize.SMALL).size
         val w = (k.defW * d).toInt(); val h = (k.defH * d).toInt()
         val sheet = wallpaper(w * n + (n + 1) * 20, h + 40, false)
         val c = Canvas(sheet)
@@ -220,6 +220,54 @@ class WidgetSnapshots {
             root.removeView(host)
         }
         File(out, "square_cells.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** All three stack sizes in tap mode. (Swipe mode uses a StackView that Robolectric cannot populate.) */
+    @Test
+    fun stackModes() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Settings(act).theme = ThemeMode.DARK
+        val d = act.resources.displayMetrics.density
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        val shots = ArrayList<Bitmap>()
+        for ((k, swipe) in listOf(Kind.STACK_SMALL to false, Kind.STACK_WIDE to false, Kind.STACK_LARGE to false)) {
+            com.hyperwidget.widget.Stacks.setSwipe(act, swipe)
+            val w = (k.defW * d).toInt(); val h = (k.defH * d).toInt()
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(w, h))
+            val v = k.render(com.hyperwidget.widget.Rc(act, 11, k.defW, k.defH)).apply(act, host)
+            host.addView(v, FrameLayout.LayoutParams(w, h))
+            repeat(4) {
+                host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                host.layout(0, 0, w, h)
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            }
+            val b = wallpaper(w, h, false)
+            host.draw(Canvas(b))
+            shots += b
+            root.removeView(host)
+        }
+        com.hyperwidget.widget.Stacks.setSwipe(act, false)
+        val gap = (16 * d).toInt()
+        val sheet = wallpaper(shots.sumOf { it.width } + gap * (shots.size + 1), shots.maxOf { it.height } + 2 * gap, false)
+        val c = Canvas(sheet)
+        var x = gap
+        for (b in shots) { c.drawBitmap(b, x.toFloat(), gap.toFloat(), null); x += b.width + gap }
+        File(out, "stack_modes.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun smartPick() {
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = listOf(Kind.LUNAR_MINI, Kind.WEATHER_SMALL, Kind.TODO)
+        fun at(h: Int) = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, h) }
+        // Robolectric battery reads 0% → battery rule applies only if a battery card is in the stack
+        org.junit.Assert.assertEquals(Kind.WEATHER_SMALL, com.hyperwidget.widget.Stacks.smartPick(act, list, at(7)))
+        org.junit.Assert.assertEquals(Kind.TODO, com.hyperwidget.widget.Stacks.smartPick(act, list, at(21)))
+        org.junit.Assert.assertEquals(Kind.BATTERY, com.hyperwidget.widget.Stacks.smartPick(act, list + Kind.BATTERY, at(21)))
+        org.junit.Assert.assertEquals(null, com.hyperwidget.widget.Stacks.smartPick(act, listOf(Kind.LUNAR_MINI), at(3)))
     }
 
     @Test

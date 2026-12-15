@@ -32,8 +32,9 @@ enum class Kind(
     val render: (Rc) -> RemoteViews,
     val usesWeather: Boolean = false,
 ) {
-    STACK_SMALL(StackSmallWidget::class.java, "Ngăn xếp 2×2", "Gộp nhiều widget 2×2 vào một ô, chạm cột chấm để chuyển", Category.STACK, 2, 2, { Stacks.render(it, true) }),
-    STACK_WIDE(StackWideWidget::class.java, "Ngăn xếp 4×2", "Gộp nhiều widget 4×2 vào một ô, chạm cột chấm để chuyển", Category.STACK, 4, 2, { Stacks.render(it, false) }),
+    STACK_SMALL(StackSmallWidget::class.java, "Ngăn xếp 2×2", "Gộp nhiều widget 2×2 vào một ô, chạm cột chấm để chuyển", Category.STACK, 2, 2, { Stacks.render(it, StackSize.SMALL) }),
+    STACK_WIDE(StackWideWidget::class.java, "Ngăn xếp 4×2", "Gộp nhiều widget 4×2 vào một ô, chạm cột chấm để chuyển", Category.STACK, 4, 2, { Stacks.render(it, StackSize.WIDE) }),
+    STACK_LARGE(StackLargeWidget::class.java, "Ngăn xếp 4×4", "Dự báo 7 ngày và lịch tháng trong một ô", Category.STACK, 4, 4, { Stacks.render(it, StackSize.LARGE) }),
 
     CLOCK_WEATHER(W1::class.java, "Đồng hồ & Thời tiết", "Giờ lớn, thời tiết và ngày âm lịch", Category.CLOCK, 4, 2, Clocks::clockWeather, true),
     OVERVIEW(W2::class.java, "Tổng quan hôm nay", "Giờ, thời tiết, can chi và sự kiện sắp tới", Category.CLOCK, 4, 2, Clocks::overview, true),
@@ -129,6 +130,7 @@ object Widgets {
         if (withStacks && !Stacks.isStack(kind) && Stacks.contains(ctx, kind)) {
             update(ctx, Kind.STACK_SMALL, withStacks = false)
             update(ctx, Kind.STACK_WIDE, withStacks = false)
+            update(ctx, Kind.STACK_LARGE, withStacks = false)
         }
         if (ids.isEmpty()) return
         val mgr = AppWidgetManager.getInstance(ctx)
@@ -205,6 +207,7 @@ class DayWidget : BaseWidget()
 class LunarMiniWidget : BaseWidget()
 class StackSmallWidget : BaseWidget()
 class StackWideWidget : BaseWidget()
+class StackLargeWidget : BaseWidget()
 class WorldClockWidget : BaseWidget()
 class WeatherWidget : BaseWidget()
 class WeatherSmallWidget : BaseWidget()

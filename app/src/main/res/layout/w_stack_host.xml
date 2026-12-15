@@ -4,14 +4,14 @@
     android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="horizontal">
         <FrameLayout android:id="@+id/stack_card" android:layout_width="150dp" android:layout_height="150dp" />
-        <LinearLayout android:id="@+id/stack_dots" android:layout_width="16dp" android:layout_height="match_parent"
+        <LinearLayout android:id="@+id/stack_dots" android:layout_width="14dp" android:layout_height="match_parent"
             android:gravity="center" android:orientation="vertical" android:contentDescription="Chuyển thẻ tiếp theo">
-            <ImageView android:id="@+id/sd0" android:layout_width="6dp" android:layout_height="6dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
-            <ImageView android:id="@+id/sd1" android:layout_width="6dp" android:layout_height="6dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
-            <ImageView android:id="@+id/sd2" android:layout_width="6dp" android:layout_height="6dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
-            <ImageView android:id="@+id/sd3" android:layout_width="6dp" android:layout_height="6dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
-            <ImageView android:id="@+id/sd4" android:layout_width="6dp" android:layout_height="6dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
-            <ImageView android:id="@+id/sd5" android:layout_width="6dp" android:layout_height="6dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
+            <ImageView android:id="@+id/sd0" android:layout_width="5.5dp" android:layout_height="5.5dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
+            <ImageView android:id="@+id/sd1" android:layout_width="5.5dp" android:layout_height="5.5dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
+            <ImageView android:id="@+id/sd2" android:layout_width="5.5dp" android:layout_height="5.5dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
+            <ImageView android:id="@+id/sd3" android:layout_width="5.5dp" android:layout_height="5.5dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
+            <ImageView android:id="@+id/sd4" android:layout_width="5.5dp" android:layout_height="5.5dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
+            <ImageView android:id="@+id/sd5" android:layout_width="5.5dp" android:layout_height="5.5dp" android:layout_margin="2.5dp" android:src="@drawable/w_dot" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

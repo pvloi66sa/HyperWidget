@@ -1,6 +1,6 @@
 # HyperWidget
 
-Bộ **34 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
+Bộ **35 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
 
 <p>
 <img src="docs/widgets-clock.webp" width="49%"> <img src="docs/widgets-weather.webp" width="49%">
@@ -11,7 +11,7 @@ Bộ **34 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 
 | Nhóm | Widget |
 |---|---|
-| **Ngăn xếp** | Ngăn xếp 2×2 · Ngăn xếp 4×2: gộp nhiều widget cùng cỡ vào một ô, chạm cột chấm bên phải để chuyển thẻ (chọn thẻ ở *Nội dung → Ngăn xếp tiện ích*) |
+| **Ngăn xếp** | Ngăn xếp 2×2 · 4×2 · 4×4: gộp nhiều widget cùng cỡ vào một ô, chạm cột chấm bên phải để chuyển thẻ; tự đổi thẻ lần lượt hoặc “thông minh” theo hoàn cảnh (chọn ở *Nội dung → Ngăn xếp tiện ích*) |
 | **Đồng hồ & Lịch** | Đồng hồ & Thời tiết 4×2 · Tổng quan hôm nay 4×2 · Lịch âm (can chi, tiết khí, giờ hoàng đạo) 4×2 · Lịch âm mini (pha mặt trăng) 2×2 · Đồng hồ xếp chồng 2×2 · Đồng hồ kim 2×2 · Lịch tháng âm dương 4×4 · Lịch tháng mini 2×2 · Lịch ngày (dương + âm) 2×2 · Lịch bloc kèm ca dao mỗi ngày 2×3 · Đồng hồ dọc 2×4 · Dải mini 4×1 · Giờ thế giới 4×2 |
 | **Thời tiết** | Thời tiết 4×2 (dự báo theo giờ) · Thời tiết nhỏ 2×2 · Dự báo 7 ngày (cảnh báo mưa, mặt trời mọc/lặn, UV) 4×4 · Chất lượng không khí (AQI, PM2.5) 2×2 |
 | **Hệ thống** | Pin 2×2 · Hệ thống (pin, RAM, bộ nhớ, nút Dọn dẹp) 4×2 · Công tắc nhanh 4×2 · Phím tắt Xiaomi 4×2 · Phím tắt mini 4×1 · Thời gian sử dụng 4×2 |
@@ -56,7 +56,9 @@ Một số điểm đáng chú ý:
 
 HyperOS 4 cho kéo một widget đè lên widget cùng cỡ để xếp chồng, nhưng chỉ áp dụng cho widget có trong kho widget của Xiaomi (do Xiaomi duyệt và phát từ máy chủ). Widget của ứng dụng cài ngoài như HyperWidget không được hệ thống cho xếp chồng. Có hai cách:
 
-1. **Ngăn xếp của HyperWidget (khuyên dùng, chạy trên mọi máy):** thêm widget *Ngăn xếp 2×2* hoặc *Ngăn xếp 4×2*, chọn các thẻ ở *Nội dung → Ngăn xếp tiện ích*, chạm cột chấm bên phải để chuyển thẻ. Có tùy chọn tự đổi thẻ khoảng 15 phút một lần.
+1. **Ngăn xếp của HyperWidget (khuyên dùng, chạy trên mọi máy):** thêm widget *Ngăn xếp 2×2*, *4×2* hoặc *4×4*, chọn và sắp xếp thẻ ở *Nội dung → Ngăn xếp tiện ích*, chạm cột chấm bên phải để chuyển thẻ.
+   - *Tự đổi thẻ*: **Lần lượt** (khoảng 15 phút một lần) hoặc **Thông minh**: đang nghe nhạc thì hiện Nhạc, sắp có lịch hẹn thì hiện Lịch trình, đang sạc hoặc pin yếu thì hiện Pin, buổi sáng hiện Thời tiết, buổi tối hiện Việc cần làm.
+   - *Vuốt để chuyển* (thử nghiệm): vuốt lên/xuống để đổi thẻ; ở chế độ này chạm vào thẻ chỉ mở màn hình tương ứng. Nếu widget trống, chọn lại “Chạm cột chấm”.
 2. **Xếp chồng gốc (thử nghiệm, chưa kiểm chứng):** bản `-xep-chong-thu-nghiem` gắn nhãn widget Xiaomi (`miuiWidget`) cho các widget cỡ 2×2, 4×2, 4×4. Theo các lập trình viên đã thử, widget có nhãn này mới xếp chồng được, nhưng sẽ **không còn hiện trong danh sách chọn widget**. Vì vậy làm theo thứ tự:
    1. Cài bản tiêu chuẩn, đặt các widget muốn xếp chồng ra màn hình chính.
    2. Cài đè bản `-xep-chong-thu-nghiem`.

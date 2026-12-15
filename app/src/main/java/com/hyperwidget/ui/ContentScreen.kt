@@ -33,7 +33,7 @@ fun ContentScreen(a: MainActivity, v: Int) {
             HCard(padding = 6.dp) {
                 ListRow(
                     "Ngăn xếp tiện ích",
-                    "2×2: " + com.hyperwidget.widget.Stacks.cards(a, true).joinToString(", ") { it.title } + "\n4×2: " + com.hyperwidget.widget.Stacks.cards(a, false).joinToString(", ") { it.title },
+                    com.hyperwidget.widget.StackSize.entries.joinToString("\n") { sz -> sz.label + ": " + com.hyperwidget.widget.Stacks.cards(a, sz).joinToString(", ") { it.title } },
                     R.drawable.ic_widgets, Color(0xFF7C5CFF), Color(0xFF3D6BFF), onClick = { go("stacks") },
                 )
             }

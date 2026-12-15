@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -599,48 +600,77 @@ fun WorldClockScreen(a: MainActivity, v: Int, back: () -> Unit) {
 
 @Composable
 fun StacksScreen(a: MainActivity, v: Int, back: () -> Unit) {
-    val small = remember(v) { com.hyperwidget.widget.Stacks.cards(a, true) }
-    val wide = remember(v) { com.hyperwidget.widget.Stacks.cards(a, false) }
-    val rotate = remember(v) { with(com.hyperwidget.widget.Stacks) { a.autoRotate } }
+    val S = com.hyperwidget.widget.Stacks
+    val auto = remember(v) { S.autoMode(a) }
+    val swipe = remember(v) { S.swipe(a) }
     LazyColumn(contentPadding = screenPadding(false)) {
         item { SubHeader("Ngăn xếp tiện ích", back) }
         item {
             HCard {
                 Text("Gộp nhiều widget cùng cỡ vào một ô", color = H.ink, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Thêm widget “Ngăn xếp 2×2” hoặc “Ngăn xếp 4×2” ra màn hình chính, rồi chạm vào cột chấm bên phải để chuyển sang thẻ tiếp theo. " +
-                        "Các nút bên trong từng thẻ vẫn dùng bình thường.",
+                    "Thêm widget “Ngăn xếp 2×2”, “4×2” hoặc “4×4” ra màn hình chính rồi chọn các thẻ bên dưới.",
                     color = H.sub, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
-        item { SectionTitle("Tự động") }
+        item { SectionTitle("Cách chuyển thẻ") }
         item {
-            HCard(padding = 6.dp) {
-                SwitchRow("Tự đổi thẻ", "Chuyển sang thẻ kế tiếp mỗi khoảng 15 phút", rotate, R.drawable.ic_refresh, Color(0xFF10AEB8)) {
-                    with(com.hyperwidget.widget.Stacks) { a.autoRotate = it }
-                }
+            HCard {
+                Segmented(listOf("Chạm cột chấm", "Vuốt (thử nghiệm)"), if (swipe) 1 else 0) { S.setSwipe(a, it == 1) }
+                Text(
+                    if (!swipe) "Chạm vào cột chấm bên phải để sang thẻ kế tiếp. Các nút trong thẻ (đánh dấu việc, điều khiển nhạc…) vẫn dùng được."
+                    else "Vuốt lên hoặc xuống trên widget để đổi thẻ. Chạm vào thẻ sẽ mở màn hình tương ứng; các nút nhỏ trong thẻ không bấm được ở chế độ này. Chế độ thử nghiệm: nếu widget trống hoặc không vuốt được, hãy chọn lại “Chạm cột chấm”.",
+                    color = H.sub, fontSize = 12.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
+                )
             }
         }
-        for ((isSmall, chosen) in listOf(true to small, false to wide)) {
-            item { SectionTitle(if (isSmall) "Thẻ trong Ngăn xếp 2×2 (tối đa 6)" else "Thẻ trong Ngăn xếp 4×2 (tối đa 6)") }
+        item { SectionTitle("Tự đổi thẻ") }
+        item {
+            HCard {
+                Segmented(listOf("Tắt", "Lần lượt", "Thông minh"), auto) { S.setAutoMode(a, it) }
+                Text(
+                    when (auto) {
+                        S.AUTO_ROTATE -> "Khoảng 15 phút chuyển sang thẻ kế tiếp một lần."
+                        S.AUTO_SMART -> "Tự hiện thẻ hợp lúc: đang nghe nhạc → Nhạc; sắp có lịch hẹn → Lịch trình; đang sạc hoặc pin yếu → Pin; buổi sáng → Thời tiết; buổi tối → Việc cần làm."
+                        else -> "Thẻ chỉ đổi khi bạn chạm hoặc vuốt."
+                    },
+                    color = H.sub, fontSize = 12.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
+                )
+            }
+        }
+        for (size in com.hyperwidget.widget.StackSize.entries) {
+            val chosen = S.cards(a, size)
+            item { SectionTitle("Ngăn xếp ${size.label} · ${chosen.size}/${S.MAX} thẻ") }
             item {
                 HCard(padding = 6.dp) {
-                    com.hyperwidget.widget.Stacks.eligible(isSmall).forEachIndexed { i, k ->
+                    chosen.forEachIndexed { i, k ->
                         if (i > 0) RowDivider()
-                        val idx = chosen.indexOf(k)
-                        ListRow(k.title, k.desc, onClick = {
-                            val n = when {
-                                idx >= 0 && chosen.size > 1 -> chosen - k
-                                idx >= 0 -> { a.toast("Ngăn xếp cần ít nhất 1 thẻ"); chosen }
-                                chosen.size < com.hyperwidget.widget.Stacks.MAX -> chosen + k
-                                else -> { a.toast("Tối đa 6 thẻ"); chosen }
+                        ListRow(k.title, null) {
+                            Box(Modifier.size(24.dp).clip(CircleShape).background(H.accent), contentAlignment = Alignment.Center) {
+                                Text("${i + 1}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                            com.hyperwidget.widget.Stacks.setCards(a, isSmall, n)
-                        }) {
-                            if (idx >= 0) Box(Modifier.size(24.dp).clip(CircleShape).background(H.accent), contentAlignment = Alignment.Center) {
-                                Text("${idx + 1}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            } else Icon(painterResource(R.drawable.ic_circle), null, tint = H.line, modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(10.dp))
+                            if (i > 0) Icon(
+                                painterResource(R.drawable.ic_chev_left), "Lên trên", tint = H.sub,
+                                modifier = Modifier.size(26.dp).graphicsLayer(rotationZ = 90f).clip(CircleShape).clickable {
+                                    S.setCards(a, size, chosen.toMutableList().also { l -> l.add(i - 1, l.removeAt(i)) })
+                                },
+                            ) else Spacer(Modifier.width(26.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Icon(painterResource(R.drawable.ic_close), "Bỏ khỏi ngăn xếp", tint = H.sub, modifier = Modifier.size(22.dp).clip(CircleShape).clickable {
+                                if (chosen.size > 1) S.setCards(a, size, chosen - k) else a.toast("Ngăn xếp cần ít nhất 1 thẻ")
+                            })
+                        }
+                    }
+                    val rest = S.eligible(size) - chosen.toSet()
+                    if (rest.isNotEmpty()) {
+                        RowDivider()
+                        Text("Thêm thẻ", color = H.sub, fontSize = 12.5.sp, modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 2.dp))
+                        rest.forEach { k ->
+                            ListRow(k.title, k.desc, onClick = {
+                                if (chosen.size < S.MAX) S.setCards(a, size, chosen + k) else a.toast("Tối đa 6 thẻ")
+                            }) { Icon(painterResource(R.drawable.ic_add), "Thêm", tint = H.accent, modifier = Modifier.size(22.dp)) }
                         }
                     }
                 }
@@ -648,7 +678,7 @@ fun StacksScreen(a: MainActivity, v: Int, back: () -> Unit) {
         }
         item {
             Text(
-                "Về tính năng xếp chồng gốc của HyperOS: Xiaomi chỉ cho xếp chồng các widget có trong kho widget của Xiaomi, " +
+                "Về xếp chồng gốc của HyperOS: Xiaomi chỉ cho xếp chồng các widget có trong kho widget của Xiaomi, " +
                     "vì vậy HyperWidget dùng Ngăn xếp riêng này. Bản thử nghiệm “xep-chong” (xem README) thử mở khóa xếp chồng gốc.",
                 color = H.sub, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 14.dp),
             )

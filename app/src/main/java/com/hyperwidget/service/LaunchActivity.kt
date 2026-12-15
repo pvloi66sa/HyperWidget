@@ -37,6 +37,10 @@ class LaunchActivity : Activity() {
                 val i = if (checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) Intent(Intent.ACTION_CALL, uri) else Intent(Intent.ACTION_DIAL, uri)
                 startActivity(i)
             }
+            // a card tapped in a swipe-mode stack: "app:<screen>" opens our app, else a launch key
+            "card" -> if (extra.startsWith("app:")) {
+                startActivity(Intent(this, com.hyperwidget.ui.MainActivity::class.java).setData(Uri.parse("hyper://app/" + extra.removePrefix("app:"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else open(extra)
             "app" -> packageManager.getLaunchIntentForPackage(extra)?.let { startActivity(it) } ?: open("music")
             else -> open(key)
         }

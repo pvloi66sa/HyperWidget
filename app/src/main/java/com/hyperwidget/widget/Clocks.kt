@@ -320,9 +320,8 @@ object Clocks {
         rv.tint(p.faint, R.id.dy_div)
         rv.text(R.id.dy_lunar, "${Lunar.dayWord(l.day)} tháng ${Lunar.monthName(l.month)}${if (l.leap) " nhuận" else ""}", p.ink)
         rv.text(R.id.dy_sub, holidays.firstOrNull() ?: "Ngày ${Lunar.dayCanChi(l.jd)}", if (holidays.isNotEmpty()) p.red else p.sub)
-        val roomy = r.hDp >= 140
-        rv.show(R.id.dy_div, roomy)
-        rv.show(R.id.dy_sub, roomy)
+        rv.show(R.id.dy_div, r.hDp >= 160)
+        rv.show(R.id.dy_sub, r.hDp >= 140)
         rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
         return rv
     }
@@ -336,7 +335,8 @@ object Clocks {
         val l = Bits.lunar(r)
         val moonLight = if (p.dark) 0xFFFFE6A3.toInt() else 0xFFF5B83D.toInt()
         rv.img(R.id.lm_moon, com.hyperwidget.core.Gfx.moon(r.ctx, 18f, l.day, moonLight, if (p.dark) 0x33FFFFFF else 0x22000000))
-        rv.text(R.id.lm_month, "THÁNG ${Lunar.monthName(l.month).uppercase()}${if (l.leap) " NHUẬN" else ""}", p.accent)
+        val longName = "THÁNG ${Lunar.monthName(l.month).uppercase()}${if (l.leap) " NHUẬN" else ""}"
+        rv.text(R.id.lm_month, if (r.wDp >= 160 || longName.length <= 11) longName else "THÁNG ${l.month}${if (l.leap) " NHUẬN" else ""} ÂL", p.accent)
         rv.text(R.id.lm_day, l.day.toString(), p.accent)
         rv.size(R.id.lm_day, when { r.hDp >= 200 -> 68f; r.hDp >= 172 -> 56f; r.hDp >= 150 -> 46f; else -> 38f })
         rv.text(R.id.lm_year, "Năm ${Lunar.yearCanChi(l.year)}", p.ink)
@@ -344,9 +344,8 @@ object Clocks {
         rv.text(R.id.lm_solar, "${Fmt.weekday(c)}, ${Fmt.dm(c)}/${c.get(Calendar.YEAR)}", p.sub)
         val holidays = Holidays.on(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR), l)
         rv.text(R.id.lm_sub, holidays.firstOrNull() ?: "Ngày ${Lunar.dayCanChi(l.jd)} · ${Lunar.tietKhi(l.jd)}", if (holidays.isNotEmpty()) p.red else p.sub)
-        val roomy = r.hDp >= 140
-        rv.show(R.id.lm_div, roomy)
-        rv.show(R.id.lm_sub, roomy)
+        rv.show(R.id.lm_div, r.hDp >= 160)
+        rv.show(R.id.lm_sub, r.hDp >= 140)
         rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
         return rv
     }
