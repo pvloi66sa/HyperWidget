@@ -161,6 +161,34 @@ class WidgetSnapshots {
         File(out, "live_renders.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** Flip through every card of the 2×2 stack (as the dot rail does) and render each. */
+    @Test
+    fun stackCycle() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Settings(act).theme = ThemeMode.GLASS
+        val d = act.resources.displayMetrics.density
+        val k = Kind.STACK_SMALL
+        val n = com.hyperwidget.widget.Stacks.cards(act, true).size
+        val w = (k.defW * d).toInt(); val h = (k.defH * d).toInt()
+        val sheet = wallpaper(w * n + (n + 1) * 20, h + 40, false)
+        val c = Canvas(sheet)
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        for (i in 0 until n) {
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(w, h))
+            val v = k.render(com.hyperwidget.widget.Rc(act, 7, k.defW, k.defH)).apply(act, host)
+            host.addView(v, FrameLayout.LayoutParams(w, h))
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            host.layout(0, 0, w, h)
+            c.save(); c.translate((20 + i * (w + 20)).toFloat(), 20f); host.draw(c); c.restore()
+            root.removeView(host)
+            com.hyperwidget.widget.Stacks.step(act, 7)
+        }
+        File(out, "stack_cycle.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test
     fun moonPhases() {
         val act = Robolectric.buildActivity(Activity::class.java).setup().get()

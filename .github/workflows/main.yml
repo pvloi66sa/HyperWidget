@@ -25,7 +25,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build release APKs + lunar calendar tests
-        run: ./gradlew assembleStdRelease assembleFullRelease testStdDebugUnitTest --tests '*LunarTest*' --stacktrace || (sleep 30 && ./gradlew assembleStdRelease assembleFullRelease --stacktrace)
+        run: ./gradlew assembleStdRelease assembleFullRelease assembleMiuiRelease testStdDebugUnitTest --tests '*LunarTest*' --stacktrace || (sleep 30 && ./gradlew assembleStdRelease assembleFullRelease assembleMiuiRelease --stacktrace)
 
       - name: Name the APK
         run: |
@@ -33,6 +33,7 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/std/release/app-std-release.apk "dist/HyperWidget-$V.apk"
           cp app/build/outputs/apk/full/release/app-full-release.apk "dist/HyperWidget-$V-day-du.apk"
+          cp app/build/outputs/apk/miui/release/app-miui-release.apk "dist/HyperWidget-$V-xep-chong-thu-nghiem.apk"
           ls -la dist
 
       - uses: actions/upload-artifact@v4

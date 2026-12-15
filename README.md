@@ -1,6 +1,6 @@
 # HyperWidget
 
-Bộ **32 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
+Bộ **34 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
 
 <p>
 <img src="docs/widgets-clock.webp" width="49%"> <img src="docs/widgets-weather.webp" width="49%">
@@ -11,6 +11,7 @@ Bộ **32 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 
 | Nhóm | Widget |
 |---|---|
+| **Ngăn xếp** | Ngăn xếp 2×2 · Ngăn xếp 4×2: gộp nhiều widget cùng cỡ vào một ô, chạm cột chấm bên phải để chuyển thẻ (chọn thẻ ở *Nội dung → Ngăn xếp tiện ích*) |
 | **Đồng hồ & Lịch** | Đồng hồ & Thời tiết 4×2 · Tổng quan hôm nay 4×2 · Lịch âm (can chi, tiết khí, giờ hoàng đạo) 4×2 · Lịch âm mini (pha mặt trăng) 2×2 · Đồng hồ xếp chồng 2×2 · Đồng hồ kim 2×2 · Lịch tháng âm dương 4×4 · Lịch tháng mini 2×2 · Lịch ngày (dương + âm) 2×2 · Lịch bloc kèm ca dao mỗi ngày 2×3 · Đồng hồ dọc 2×4 · Dải mini 4×1 · Giờ thế giới 4×2 |
 | **Thời tiết** | Thời tiết 4×2 (dự báo theo giờ) · Thời tiết nhỏ 2×2 · Dự báo 7 ngày (cảnh báo mưa, mặt trời mọc/lặn, UV) 4×4 · Chất lượng không khí (AQI, PM2.5) 2×2 |
 | **Hệ thống** | Pin 2×2 · Hệ thống (pin, RAM, bộ nhớ, nút Dọn dẹp) 4×2 · Công tắc nhanh 4×2 · Phím tắt Xiaomi 4×2 · Phím tắt mini 4×1 · Thời gian sử dụng 4×2 |
@@ -38,7 +39,9 @@ Một số điểm đáng chú ý:
    - `HyperWidget-<phiên bản>-day-du.apk`: **bản đầy đủ**, có thêm bìa album và tên bài hát trên widget nhạc, đồng bộ widget tức thì, gọi điện trực tiếp từ Liên hệ nhanh.
 3. Chép file vào điện thoại và cài (cho phép cài từ nguồn không xác định).
 
-> Hai bản dùng chung tên gói và khóa ký nên cài đè qua lại được. Dữ liệu và widget đã đặt vẫn giữ nguyên.
+   - `HyperWidget-<phiên bản>-xep-chong-thu-nghiem.apk`: **bản thử nghiệm**, xem mục *Xếp chồng gốc của HyperOS* bên dưới.
+
+> Các bản dùng chung tên gói và khóa ký nên cài đè qua lại được. Dữ liệu và widget đã đặt vẫn giữ nguyên.
 
 ### Bị Google Play Protect chặn?
 
@@ -48,6 +51,19 @@ Một số điểm đáng chú ý:
 - Muốn dùng bản đầy đủ mà bị chặn: cài bằng máy tính qua `adb install HyperWidget-<phiên bản>-day-du.apk`, hoặc tạm tắt *CH Play → Play Protect → ⚙ → Quét ứng dụng bằng Play Protect* rồi cài, cài xong bật lại.
 
 > **Lần đầu cập nhật từ bản cũ (Widget Studio 1.0):** hãy **gỡ bản cũ trước**, vì bản mới được ký bằng khóa khác. Từ bản 2.0 trở đi APK luôn được ký bằng cùng một khóa (`keystore/`), nên các lần cập nhật sau chỉ cần cài đè và widget trên màn hình chính vẫn giữ nguyên.
+
+### Xếp chồng widget
+
+HyperOS 4 cho kéo một widget đè lên widget cùng cỡ để xếp chồng, nhưng chỉ áp dụng cho widget có trong kho widget của Xiaomi (do Xiaomi duyệt và phát từ máy chủ). Widget của ứng dụng cài ngoài như HyperWidget không được hệ thống cho xếp chồng. Có hai cách:
+
+1. **Ngăn xếp của HyperWidget (khuyên dùng, chạy trên mọi máy):** thêm widget *Ngăn xếp 2×2* hoặc *Ngăn xếp 4×2*, chọn các thẻ ở *Nội dung → Ngăn xếp tiện ích*, chạm cột chấm bên phải để chuyển thẻ. Có tùy chọn tự đổi thẻ khoảng 15 phút một lần.
+2. **Xếp chồng gốc (thử nghiệm, chưa kiểm chứng):** bản `-xep-chong-thu-nghiem` gắn nhãn widget Xiaomi (`miuiWidget`) cho các widget cỡ 2×2, 4×2, 4×4. Theo các lập trình viên đã thử, widget có nhãn này mới xếp chồng được, nhưng sẽ **không còn hiện trong danh sách chọn widget**. Vì vậy làm theo thứ tự:
+   1. Cài bản tiêu chuẩn, đặt các widget muốn xếp chồng ra màn hình chính.
+   2. Cài đè bản `-xep-chong-thu-nghiem`.
+   3. Nhấn giữ một widget, kéo đè lên widget cùng cỡ để tạo chồng.
+   4. Muốn thêm widget mới: cài lại bản tiêu chuẩn, đặt widget, rồi cài lại bản thử nghiệm.
+
+   Nếu widget biến mất hoặc báo lỗi, cài lại bản tiêu chuẩn rồi đặt lại widget. Tính năng xếp chồng còn phụ thuộc phiên bản Trình khởi chạy (Launcher) và Kho ứng dụng (App Vault) trên máy.
 
 ## Thêm widget
 
@@ -69,7 +85,7 @@ Những quyền sau là tùy chọn, chỉ cấp khi cần đến widget tương
 
 - Android Gradle Plugin 9.5, Gradle 9.9 (dùng `./gradlew`), compileSdk Android 17 (37.2), minSdk 31, targetSdk 37, JDK 21.
 - Widget dùng `RemoteViews` thuần (layout trong `app/src/main/res/layout/w_*.xml`, phần vẽ trong `app/src/main/java/com/hyperwidget/widget/`). Ứng dụng đi kèm viết bằng Jetpack Compose.
-- Hai bản build (product flavor): `std` (tiêu chuẩn) và `full` (đầy đủ, khai báo thêm `LiveService` và `CALL_PHONE` trong `app/src/full/AndroidManifest.xml`).
-- Build: `./gradlew assembleStdRelease assembleFullRelease` (APK nằm ở `app/build/outputs/apk/<std|full>/release/`).
+- Ba bản build (product flavor): `std` (tiêu chuẩn), `full` (đầy đủ, khai báo thêm `LiveService` và `CALL_PHONE` trong `app/src/full/AndroidManifest.xml`) và `miui` (thử nghiệm: `std` cộng nhãn widget Xiaomi trong `app/src/miui/AndroidManifest.xml`).
+- Build: `./gradlew assembleStdRelease assembleFullRelease assembleMiuiRelease` (APK nằm ở `app/build/outputs/apk/<std|full|miui>/release/`).
 - Kiểm thử: `./gradlew testStdDebugUnitTest`. `LunarTest` kiểm tra âm lịch. `WidgetSnapshots` và `AppSnapshots` dùng Robolectric để chụp ảnh toàn bộ widget và màn hình ứng dụng vào thư mục `snapshots-out/`, xem được giao diện mà không cần điện thoại.
 - `keystore/hyperwidget.jks` (mật khẩu `hyperwidget`) là khóa ký cho bản cài ngoài (sideload), giúp các lần cập nhật cài đè được lên nhau. Đừng dùng khóa này nếu phát hành lên cửa hàng ứng dụng.

@@ -29,6 +29,9 @@ class RefreshWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
         val s = Settings(ctx)
         if (WeatherRepo.isStale(ctx, s.weatherInterval - 5)) WeatherRepo.refresh(ctx)
         Scheduler.checkDayChange(ctx)
+        with(com.hyperwidget.widget.Stacks) {
+            if (ctx.autoRotate) (Widgets.ids(ctx, com.hyperwidget.widget.Kind.STACK_SMALL) + Widgets.ids(ctx, com.hyperwidget.widget.Kind.STACK_WIDE)).forEach { step(ctx, it) }
+        }
         Widgets.updateAll(ctx)
         Scheduler.midnight(ctx)
         return Result.success()

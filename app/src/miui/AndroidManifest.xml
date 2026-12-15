@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  EXPERIMENTAL "xếp chồng" edition. Marks 2x2 / 4x2 / 4x4 widgets as Xiaomi (MIUI/HyperOS)
+  widgets so the HyperOS launcher may allow native stacking and exposure refresh.
+  Xiaomi lists such widgets in its picker only for apps it has reviewed, so with this
+  edition the widgets may not appear in the picker: place widgets with the standard
+  edition first, then install this one over it (same package and key).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <meta-data android:name="miuiWidgetVersion" android:value="1" />
+        <receiver android:name=".widget.W1">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.W2">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.W3">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.LunarMiniWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.AnalogClockWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.W6">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.MonthMiniWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.DayWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.WorldClockWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.WeatherWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.WeatherSmallWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.ForecastWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.AirWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.BatteryWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.SystemWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.TogglesWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.ShortcutsWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.UsageWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.NoteWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.TodoWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.CountdownWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.EventsWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.AgendaWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.MusicWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+        <receiver android:name=".widget.PhotoWidget">
+            <intent-filter><action android:name="miui.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="miuiWidget" android:value="true" />
+            <meta-data android:name="miuiWidgetRefresh" android:value="exposure" />
+            <meta-data android:name="miuiWidgetRefreshMinInterval" android:value="10000" />
+        </receiver>
+    </application>
+</manifest>

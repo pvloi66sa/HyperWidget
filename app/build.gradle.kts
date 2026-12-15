@@ -15,8 +15,8 @@ android {
         applicationId = "com.hyperwidget"
         minSdk = 31
         targetSdk = 37
-        versionCode = 220
-        versionName = "2.2.0"
+        versionCode = 230
+        versionName = "2.3.0"
     }
 
     // std: installs everywhere (no notification-listener / call permissions, which
@@ -32,6 +32,12 @@ android {
             dimension = "edition"
             versionNameSuffix = "-full"
             buildConfigField("boolean", "FULL", "true")
+        }
+        // Experimental: std + Xiaomi widget markers for HyperOS native stacking (see src/miui).
+        create("miui") {
+            dimension = "edition"
+            versionNameSuffix = "-xepchong"
+            buildConfigField("boolean", "FULL", "false")
         }
     }
 

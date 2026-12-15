@@ -594,3 +594,64 @@ fun WorldClockScreen(a: MainActivity, v: Int, back: () -> Unit) {
         }
     }
 }
+
+// ------------------------------------------------------------------ widget stacks
+
+@Composable
+fun StacksScreen(a: MainActivity, v: Int, back: () -> Unit) {
+    val small = remember(v) { com.hyperwidget.widget.Stacks.cards(a, true) }
+    val wide = remember(v) { com.hyperwidget.widget.Stacks.cards(a, false) }
+    val rotate = remember(v) { with(com.hyperwidget.widget.Stacks) { a.autoRotate } }
+    LazyColumn(contentPadding = screenPadding(false)) {
+        item { SubHeader("Ngăn xếp tiện ích", back) }
+        item {
+            HCard {
+                Text("Gộp nhiều widget cùng cỡ vào một ô", color = H.ink, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Thêm widget “Ngăn xếp 2×2” hoặc “Ngăn xếp 4×2” ra màn hình chính, rồi chạm vào cột chấm bên phải để chuyển sang thẻ tiếp theo. " +
+                        "Các nút bên trong từng thẻ vẫn dùng bình thường.",
+                    color = H.sub, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+        item { SectionTitle("Tự động") }
+        item {
+            HCard(padding = 6.dp) {
+                SwitchRow("Tự đổi thẻ", "Chuyển sang thẻ kế tiếp mỗi khoảng 15 phút", rotate, R.drawable.ic_refresh, Color(0xFF10AEB8)) {
+                    with(com.hyperwidget.widget.Stacks) { a.autoRotate = it }
+                }
+            }
+        }
+        for ((isSmall, chosen) in listOf(true to small, false to wide)) {
+            item { SectionTitle(if (isSmall) "Thẻ trong Ngăn xếp 2×2 (tối đa 6)" else "Thẻ trong Ngăn xếp 4×2 (tối đa 6)") }
+            item {
+                HCard(padding = 6.dp) {
+                    com.hyperwidget.widget.Stacks.eligible(isSmall).forEachIndexed { i, k ->
+                        if (i > 0) RowDivider()
+                        val idx = chosen.indexOf(k)
+                        ListRow(k.title, k.desc, onClick = {
+                            val n = when {
+                                idx >= 0 && chosen.size > 1 -> chosen - k
+                                idx >= 0 -> { a.toast("Ngăn xếp cần ít nhất 1 thẻ"); chosen }
+                                chosen.size < com.hyperwidget.widget.Stacks.MAX -> chosen + k
+                                else -> { a.toast("Tối đa 6 thẻ"); chosen }
+                            }
+                            com.hyperwidget.widget.Stacks.setCards(a, isSmall, n)
+                        }) {
+                            if (idx >= 0) Box(Modifier.size(24.dp).clip(CircleShape).background(H.accent), contentAlignment = Alignment.Center) {
+                                Text("${idx + 1}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            } else Icon(painterResource(R.drawable.ic_circle), null, tint = H.line, modifier = Modifier.size(24.dp))
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                "Về tính năng xếp chồng gốc của HyperOS: Xiaomi chỉ cho xếp chồng các widget có trong kho widget của Xiaomi, " +
+                    "vì vậy HyperWidget dùng Ngăn xếp riêng này. Bản thử nghiệm “xep-chong” (xem README) thử mở khóa xếp chồng gốc.",
+                color = H.sub, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 14.dp),
+            )
+        }
+    }
+}

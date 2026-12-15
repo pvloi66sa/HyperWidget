@@ -13,6 +13,7 @@ import com.hyperwidget.data.Notes
 import com.hyperwidget.service.Scheduler
 
 enum class Category(val label: String, val icon: Int) {
+    STACK("Ngăn xếp", R.drawable.ic_widgets),
     CLOCK("Đồng hồ & Lịch", R.drawable.ic_alarm),
     WEATHER("Thời tiết", R.drawable.ic_sun),
     SYSTEM("Hệ thống", R.drawable.ic_speed),
@@ -31,6 +32,9 @@ enum class Kind(
     val render: (Rc) -> RemoteViews,
     val usesWeather: Boolean = false,
 ) {
+    STACK_SMALL(StackSmallWidget::class.java, "Ngăn xếp 2×2", "Gộp nhiều widget 2×2 vào một ô, chạm cột chấm để chuyển", Category.STACK, 2, 2, { Stacks.render(it, true) }),
+    STACK_WIDE(StackWideWidget::class.java, "Ngăn xếp 4×2", "Gộp nhiều widget 4×2 vào một ô, chạm cột chấm để chuyển", Category.STACK, 4, 2, { Stacks.render(it, false) }),
+
     CLOCK_WEATHER(W1::class.java, "Đồng hồ & Thời tiết", "Giờ lớn, thời tiết và ngày âm lịch", Category.CLOCK, 4, 2, Clocks::clockWeather, true),
     OVERVIEW(W2::class.java, "Tổng quan hôm nay", "Giờ, thời tiết, can chi và sự kiện sắp tới", Category.CLOCK, 4, 2, Clocks::overview, true),
     LUNAR(W3::class.java, "Lịch âm", "Ngày âm, can chi, tiết khí, giờ hoàng đạo", Category.CLOCK, 4, 2, Clocks::lunar),
@@ -98,7 +102,18 @@ object Widgets {
 
     fun preview(ctx: Context, kind: Kind, wDp: Int = kind.defW, hDp: Int = kind.defH): RemoteViews = kind.render(Rc(ctx, 0, wDp, hDp, preview = true))
 
-    fun update(ctx: Context, kind: Kind, ids: IntArray = ids(ctx, kind)) {
+    /** Repaint one widget id whatever kind it is (looks up its provider). */
+    fun updateId(ctx: Context, id: Int) {
+        val cls = try { AppWidgetManager.getInstance(ctx).getAppWidgetInfo(id)?.provider?.className } catch (e: Exception) { null } ?: return
+        Kind.entries.firstOrNull { it.provider.name == cls }?.let { update(ctx, it, intArrayOf(id)) }
+    }
+
+    fun update(ctx: Context, kind: Kind, ids: IntArray = ids(ctx, kind), withStacks: Boolean = true) {
+        // a stack showing this kind as a card must repaint too
+        if (withStacks && !Stacks.isStack(kind) && Stacks.contains(ctx, kind)) {
+            update(ctx, Kind.STACK_SMALL, withStacks = false)
+            update(ctx, Kind.STACK_WIDE, withStacks = false)
+        }
         if (ids.isEmpty()) return
         val mgr = AppWidgetManager.getInstance(ctx)
         for (id in ids) try {
@@ -110,7 +125,7 @@ object Widgets {
 
     fun update(ctx: Context, vararg kinds: Kind) = kinds.forEach { update(ctx, it) }
 
-    fun updateAll(ctx: Context) = Kind.entries.forEach { update(ctx, it) }
+    fun updateAll(ctx: Context) = Kind.entries.forEach { update(ctx, it, withStacks = false) }
 
     fun updateWeather(ctx: Context) = Kind.entries.filter { it.usesWeather }.forEach { update(ctx, it) }
 
@@ -124,6 +139,8 @@ object Widgets {
         false
     }
 }
+
+const val MIUI_UPDATE = "miui.appwidget.action.APPWIDGET_UPDATE"
 
 abstract class BaseWidget : AppWidgetProvider() {
     private val kind: Kind by lazy { Kind.of(javaClass) }
@@ -140,6 +157,16 @@ abstract class BaseWidget : AppWidgetProvider() {
 
     override fun onEnabled(ctx: Context) {
         Scheduler.ensure(ctx)
+    }
+
+    override fun onReceive(ctx: Context, intent: android.content.Intent) {
+        // HyperOS "exposure refresh": the launcher asks Xiaomi-style widgets to repaint when shown.
+        if (intent.action == MIUI_UPDATE) {
+            val ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS) ?: Widgets.ids(ctx, kind)
+            onUpdate(ctx, AppWidgetManager.getInstance(ctx), ids)
+            return
+        }
+        super.onReceive(ctx, intent)
     }
 
     override fun onDeleted(ctx: Context, ids: IntArray) {
@@ -160,6 +187,8 @@ class BlocWidget : BaseWidget()
 class MonthMiniWidget : BaseWidget()
 class DayWidget : BaseWidget()
 class LunarMiniWidget : BaseWidget()
+class StackSmallWidget : BaseWidget()
+class StackWideWidget : BaseWidget()
 class WorldClockWidget : BaseWidget()
 class WeatherWidget : BaseWidget()
 class WeatherSmallWidget : BaseWidget()

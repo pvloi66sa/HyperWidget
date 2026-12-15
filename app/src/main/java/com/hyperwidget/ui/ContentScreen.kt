@@ -28,6 +28,16 @@ fun ContentScreen(a: MainActivity, v: Int) {
     val place = remember(v) { WeatherRepo.place(a).name }
     LazyColumn(Modifier.fillMaxWidth(), contentPadding = screenPadding()) {
         item { Header("Nội dung", "Dữ liệu hiển thị trên widget") }
+        item { SectionTitle("Ngăn xếp") }
+        item {
+            HCard(padding = 6.dp) {
+                ListRow(
+                    "Ngăn xếp tiện ích",
+                    "2×2: " + com.hyperwidget.widget.Stacks.cards(a, true).joinToString(", ") { it.title } + "\n4×2: " + com.hyperwidget.widget.Stacks.cards(a, false).joinToString(", ") { it.title },
+                    R.drawable.ic_widgets, Color(0xFF7C5CFF), Color(0xFF3D6BFF), onClick = { go("stacks") },
+                )
+            }
+        }
         item { SectionTitle("Thông tin") }
         item {
             HCard(padding = 6.dp) {
@@ -71,6 +81,7 @@ fun SubScreen(a: MainActivity, route: String, v: Int, back: () -> Unit) {
         "photos" -> PhotosScreen(a, v, back)
         "shortcuts" -> ShortcutsScreen(a, v, back)
         "worldclock" -> WorldClockScreen(a, v, back)
+        "stacks" -> StacksScreen(a, v, back)
         else -> NotesScreen(a, v, back)
     }
 }
