@@ -15,8 +15,8 @@ android {
         applicationId = "com.hyperwidget"
         minSdk = 31
         targetSdk = 37
-        versionCode = 230
-        versionName = "2.3.0"
+        versionCode = 231
+        versionName = "2.3.1"
     }
 
     // std: installs everywhere (no notification-listener / call permissions, which

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keeps square widgets (2x2, 4x4) square when the launcher's cell area is not. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/sq_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <FrameLayout android:id="@+id/sq_card" android:layout_width="160dp" android:layout_height="160dp" android:layout_gravity="center" />
+</FrameLayout>

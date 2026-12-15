@@ -56,9 +56,14 @@ object Stacks {
         val list = cards(ctx, small)
         val idx = Math.floorMod(if (r.preview) 0 else index(ctx, r.id), list.size)
         val host = RemoteViews(ctx.packageName, R.layout.w_stack_host)
-        val card = list[idx].render(Rc(ctx, r.id, (r.wDp - 16).coerceAtLeast(60), r.hDp, r.preview))
+        // 2×2 stacks keep a square card; 4×2 stacks use the full slot minus the dot rail
+        val cw = if (small) minOf(r.wDp - 16, r.hDp) else r.wDp - 16
+        val ch = if (small) cw else r.hDp
+        val card = list[idx].render(Rc(ctx, r.id, cw.coerceAtLeast(60), ch.coerceAtLeast(60), r.preview))
         host.removeAllViews(R.id.stack_card)
         host.addView(R.id.stack_card, card)
+        host.setViewLayoutWidth(R.id.stack_card, cw.coerceAtLeast(60).toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+        host.setViewLayoutHeight(R.id.stack_card, ch.coerceAtLeast(60).toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
         val light = Palette.wallpaperLight(ctx)
         val on = if (light) 0xE6000000.toInt() else 0xFFFFFFFF.toInt()
         val off = if (light) 0x4D000000 else 0x66FFFFFF

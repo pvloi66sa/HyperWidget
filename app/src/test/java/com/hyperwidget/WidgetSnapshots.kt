@@ -189,6 +189,39 @@ class WidgetSnapshots {
         File(out, "stack_cycle.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** 2×2 widgets placed in non-square launcher cells must still draw as squares. */
+    @Test
+    fun squareCells() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Settings(act).theme = ThemeMode.GLASS
+        val d = act.resources.displayMetrics.density
+        val cells = listOf(Kind.LUNAR_MINI to (170 to 200), Kind.BATTERY to (200 to 170), Kind.STACK_SMALL to (180 to 205), Kind.DAY to (165 to 190))
+        val pad = (16 * d).toInt()
+        val totalW = cells.sumOf { (it.second.first * d).toInt() + pad } + pad
+        val sheet = wallpaper(totalW, (220 * d).toInt(), false)
+        val c = Canvas(sheet)
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = d; color = 0x88FFFFFF.toInt() }
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        var x = pad
+        for ((k, wh) in cells) {
+            val w = (wh.first * d).toInt(); val h = (wh.second * d).toInt()
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(w, h))
+            val v = Widgets.renderSized(act, k, 9, wh.first, wh.second).apply(act, host)
+            host.addView(v, FrameLayout.LayoutParams(w, h))
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            host.layout(0, 0, w, h)
+            c.save(); c.translate(x.toFloat(), pad.toFloat()); host.draw(c)
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), outline) // the launcher cell
+            c.restore()
+            x += w + pad
+            root.removeView(host)
+        }
+        File(out, "square_cells.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test
     fun moonPhases() {
         val act = Robolectric.buildActivity(Activity::class.java).setup().get()

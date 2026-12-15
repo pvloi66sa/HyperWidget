@@ -91,13 +91,29 @@ object Widgets {
     }
 
     fun render(ctx: Context, kind: Kind, id: Int): RemoteViews = try {
-        kind.render(Rc.of(ctx, id, kind))
+        val rc = Rc.of(ctx, id, kind)
+        renderSized(ctx, kind, id, rc.wDp, rc.hDp)
     } catch (e: Throwable) {
         Log.e(TAG, "render ${kind.name} failed", e)
         RemoteViews(ctx.packageName, R.layout.w_error).also {
             it.setTextViewText(R.id.err_text, "${kind.title}\nChạm để mở HyperWidget")
             it.setOnClickPendingIntent(android.R.id.background, Pi.app(ctx))
         }
+    }
+
+    /**
+     * Square widgets (2×2, 4×4) are drawn as a centred square even when the launcher's
+     * cell area is taller or wider, like HyperOS's own widgets.
+     */
+    fun renderSized(ctx: Context, kind: Kind, id: Int, wDp: Int, hDp: Int): RemoteViews {
+        if (kind.cols != kind.rows || Stacks.isStack(kind) || kotlin.math.abs(wDp - hDp) <= 4) return kind.render(Rc(ctx, id, wDp, hDp))
+        val side = minOf(wDp, hDp)
+        val host = RemoteViews(ctx.packageName, R.layout.w_square_host)
+        host.removeAllViews(R.id.sq_card)
+        host.addView(R.id.sq_card, kind.render(Rc(ctx, id, side, side)))
+        host.setViewLayoutWidth(R.id.sq_card, side.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+        host.setViewLayoutHeight(R.id.sq_card, side.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+        return host
     }
 
     fun preview(ctx: Context, kind: Kind, wDp: Int = kind.defW, hDp: Int = kind.defH): RemoteViews = kind.render(Rc(ctx, 0, wDp, hDp, preview = true))
