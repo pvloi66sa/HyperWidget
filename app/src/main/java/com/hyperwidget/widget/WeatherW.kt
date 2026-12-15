@@ -71,6 +71,21 @@ object WeatherW {
         rv.setOnClickPendingIntent(R.id.temp, Pi.action(r.ctx, "wx_refresh"))
     }
 
+    /** "Có thể mưa lúc 15h (70%)" when rain is coming soon, else sunrise/sunset/UV. */
+    private fun extraLine(r: Rc, w: Wx): String? {
+        val rainCodes = setOf(51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99)
+        val now = System.currentTimeMillis()
+        if (w.code !in rainCodes) {
+            w.upcoming(now).take(7).drop(1).firstOrNull { it.pop >= 60 && it.code in rainCodes }?.let { h ->
+                return "☔ Có thể mưa lúc ${Fmt.hourLabel(r.ctx, r.s, h.time * 1000)} (${h.pop}%)" +
+                    (w.today?.let { " · UV ${it.uv.roundToInt()}" } ?: "")
+            }
+        }
+        val d = w.today ?: return null
+        if (d.sunrise <= 0 || d.sunset <= 0) return "UV ${d.uv.roundToInt()} (${WxCode.uvText(d.uv)})"
+        return "Mọc ${Fmt.time(r.ctx, r.s, d.sunrise * 1000)} · Lặn ${Fmt.time(r.ctx, r.s, d.sunset * 1000)} · UV ${d.uv.roundToInt()} (${WxCode.uvText(d.uv).lowercase()})"
+    }
+
     fun weather(r: Rc): RemoteViews {
         val rv = r.rv(R.layout.w_weather)
         val w = Bits.wx(r)
@@ -102,6 +117,10 @@ object WeatherW {
         } else {
             rv.text(R.id.details, "", p.sub)
         }
+        val extra = w?.let { extraLine(r, it) }
+        rv.text(R.id.details2, extra ?: "", p.sub)
+        val showExtra = extra != null && r.hDp >= 300
+        rv.show(R.id.details2, showExtra)
         hours(rv, r, w, p, 2)
         val showHours = r.hDp >= 280 && w != null
         rv.show(R.id.hours_box, showHours)
@@ -112,7 +131,7 @@ object WeatherW {
             r.hDp >= 280 -> 5
             r.hDp >= 230 -> 4
             else -> 3
-        }.let { if (!showHours) it + 1 else it }.coerceAtMost(6)
+        }.let { if (!showHours) it + 1 else it }.let { if (showExtra && r.hDp < 360) it - 1 else it }.coerceIn(2, 6)
         val wMin = days.minOfOrNull { it.min } ?: 0.0
         val wMax = days.maxOfOrNull { it.max } ?: 1.0
         val barW = (r.wDp - 32 - 58 - 20 - 36 - 34 - 30 - 16).coerceAtLeast(40).toFloat()

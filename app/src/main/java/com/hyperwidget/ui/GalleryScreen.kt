@@ -160,7 +160,8 @@ private fun Welcome(a: MainActivity) {
         Text(
             "1. Chọn widget bên dưới và bấm “Thêm” (hoặc nhấn giữ màn hình chính → Widget → HyperWidget).\n" +
                 "2. Vào Thiết lập → Tối ưu cho HyperOS, bật Tự khởi động và Tiết kiệm pin “Không giới hạn” để widget luôn chạy đúng giờ.\n" +
-                "3. Tab Tùy chỉnh để đổi giao diện Kính mờ, Sáng, Tối… và màu nhấn.",
+                "3. Nội dung → Vị trí thời tiết: bật theo GPS hoặc chọn thành phố của bạn.\n" +
+                "4. Tab Tùy chỉnh để đổi giao diện Kính mờ, Sáng, Tối… và màu nhấn.",
             color = H.sub, fontSize = 13.5.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp),
         )
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

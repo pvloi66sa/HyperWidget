@@ -12,7 +12,7 @@ Bộ **32 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 | Nhóm | Widget |
 |---|---|
 | **Đồng hồ & Lịch** | Đồng hồ & Thời tiết 4×2 · Tổng quan hôm nay 4×2 · Lịch âm (can chi, tiết khí, giờ hoàng đạo) 4×2 · Lịch âm mini (pha mặt trăng) 2×2 · Đồng hồ xếp chồng 2×2 · Đồng hồ kim 2×2 · Lịch tháng âm dương 4×4 · Lịch tháng mini 2×2 · Lịch ngày (dương + âm) 2×2 · Lịch bloc kèm ca dao mỗi ngày 2×3 · Đồng hồ dọc 2×4 · Dải mini 4×1 · Giờ thế giới 4×2 |
-| **Thời tiết** | Thời tiết 4×2 (dự báo theo giờ) · Thời tiết nhỏ 2×2 · Dự báo 7 ngày 4×4 · Chất lượng không khí (AQI, PM2.5) 2×2 |
+| **Thời tiết** | Thời tiết 4×2 (dự báo theo giờ) · Thời tiết nhỏ 2×2 · Dự báo 7 ngày (cảnh báo mưa, mặt trời mọc/lặn, UV) 4×4 · Chất lượng không khí (AQI, PM2.5) 2×2 |
 | **Hệ thống** | Pin 2×2 · Hệ thống (pin, RAM, bộ nhớ, nút Dọn dẹp) 4×2 · Công tắc nhanh 4×2 · Phím tắt Xiaomi 4×2 · Phím tắt mini 4×1 · Thời gian sử dụng 4×2 |
 | **Tiện ích** | Ghi chú dán màu 2×2 · Việc cần làm 2×2 · Đếm ngược (Tết hoặc ngày bạn chọn) 2×2 · Sự kiện sắp tới 4×2 · Lịch trình (lấy từ ứng dụng Lịch) 4×2 |
 | **Giải trí & Liên lạc** | Trình phát nhạc (bìa album, điều khiển) 4×2 · Liên hệ nhanh 4×1 · Khung ảnh 2×2 · Thanh tìm kiếm 4×1 |
