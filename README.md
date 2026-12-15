@@ -1,6 +1,6 @@
 # HyperWidget
 
-Bộ **29 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
+Bộ **31 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm Việt Nam, thời tiết với nền trời thay đổi theo thời tiết, công tắc nhanh, phím tắt Xiaomi, ghi chú, việc cần làm, nhạc… kèm một ứng dụng để chọn giao diện và quản lý nội dung hiển thị trên widget.
 
 <p>
 <img src="docs/widgets-clock.webp" width="49%"> <img src="docs/widgets-weather.webp" width="49%">
@@ -11,7 +11,7 @@ Bộ **29 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 
 | Nhóm | Widget |
 |---|---|
-| **Đồng hồ & Lịch** | Đồng hồ & Thời tiết 4×2 · Tổng quan hôm nay 4×2 · Lịch âm (can chi, tiết khí, giờ hoàng đạo) 4×2 · Đồng hồ xếp chồng 2×2 · Đồng hồ kim 2×2 · Lịch tháng âm dương 4×4 · Lịch bloc kèm ca dao mỗi ngày 2×3 · Đồng hồ dọc 2×4 · Dải mini 4×1 · Giờ thế giới 4×2 |
+| **Đồng hồ & Lịch** | Đồng hồ & Thời tiết 4×2 · Tổng quan hôm nay 4×2 · Lịch âm (can chi, tiết khí, giờ hoàng đạo) 4×2 · Đồng hồ xếp chồng 2×2 · Đồng hồ kim 2×2 · Lịch tháng âm dương 4×4 · Lịch tháng mini 2×2 · Lịch ngày (dương + âm) 2×2 · Lịch bloc kèm ca dao mỗi ngày 2×3 · Đồng hồ dọc 2×4 · Dải mini 4×1 · Giờ thế giới 4×2 |
 | **Thời tiết** | Thời tiết 4×2 (dự báo theo giờ) · Thời tiết nhỏ 2×2 · Dự báo 7 ngày 4×4 · Chất lượng không khí (AQI, PM2.5) 2×2 |
 | **Hệ thống** | Pin 2×2 · Hệ thống (pin, RAM, bộ nhớ, nút Dọn dẹp) 4×2 · Công tắc nhanh 4×2 · Phím tắt Xiaomi 4×2 · Phím tắt mini 4×1 · Thời gian sử dụng 4×2 |
 | **Tiện ích** | Ghi chú dán màu 2×2 · Việc cần làm 2×2 · Đếm ngược (Tết hoặc ngày bạn chọn) 2×2 · Sự kiện sắp tới 4×2 · Lịch trình (lấy từ ứng dụng Lịch) 4×2 |
@@ -33,7 +33,7 @@ Một số điểm đáng chú ý:
 ## Tải và cài APK (không cần Android Studio)
 
 1. Vào tab **Actions** của repo → chọn lần chạy **Build APK** mới nhất có dấu ✓ xanh (hoặc bấm **Run workflow** để build lại).
-2. Ở mục **Artifacts**, tải **HyperWidget-apk**, giải nén để lấy `HyperWidget-2.0.0.apk`.
+2. Ở mục **Artifacts**, tải **HyperWidget-apk**, giải nén để lấy file `HyperWidget-<phiên bản>.apk`.
 3. Chép file vào điện thoại và cài (cho phép cài từ nguồn không xác định).
 
 > **Lần đầu cập nhật từ bản cũ (Widget Studio 1.0):** hãy **gỡ bản cũ trước**, vì bản mới được ký bằng khóa khác. Từ bản 2.0 trở đi APK luôn được ký bằng cùng một khóa (`keystore/`), nên các lần cập nhật sau chỉ cần cài đè và widget trên màn hình chính vẫn giữ nguyên.

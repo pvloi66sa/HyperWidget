@@ -72,7 +72,7 @@ object Scheduler {
         val sp = Prefs.sp(ctx)
         val today = Holidays.todayEpoch()
         if (sp.getLong("last_day", -1) == today) return false
-        sp.edit().putLong("last_day", today).putInt("cal_off", 0).apply()
+        sp.edit().putLong("last_day", today).putInt("cal_off", 0).putInt("cal_off_mini", 0).apply()
         return true
     }
 

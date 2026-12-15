@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
+    <ImageView android:id="@+id/bg" style="@style/W.Bg" android:tint="#E61C1C1F" />
+    <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="12dp">
+        <TextView android:id="@+id/dy_wd" style="@style/W.Text.Medium" android:textSize="12sp" android:letterSpacing="0.08" android:textColor="#FFFF5A4F" android:text="THỨ BA" />
+        <TextView android:id="@+id/dy_day" style="@style/W.Text.Heavy" android:textSize="56sp" android:text="15" />
+        <TextView android:id="@+id/dy_month" style="@style/W.Text.Sub" android:text="Tháng 12, 2026" />
+        <ImageView android:id="@+id/dy_div" android:layout_width="36dp" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
+            android:scaleType="fitXY" android:src="@drawable/w_line" android:tint="#33FFFFFF" />
+        <TextView android:id="@+id/dy_lunar" style="@style/W.Text.Medium" android:textSize="13sp" android:text="Mùng 7 tháng 11" />
+        <TextView android:id="@+id/dy_sub" style="@style/W.Text.Tiny" android:layout_marginTop="2dp" android:text="Ngày Quý Hợi" />
+    </LinearLayout>
+</FrameLayout>

@@ -106,4 +106,63 @@ object MonthCal {
         rv.setOnClickPendingIntent(android.R.id.background, Pi.activity(r.ctx, "cal_open", open))
         return rv
     }
+
+    private val MD = intArrayOf(R.id.md0, R.id.md1, R.id.md2, R.id.md3, R.id.md4, R.id.md5, R.id.md6, R.id.md7, R.id.md8, R.id.md9, R.id.md10, R.id.md11, R.id.md12, R.id.md13, R.id.md14, R.id.md15, R.id.md16, R.id.md17, R.id.md18, R.id.md19, R.id.md20, R.id.md21, R.id.md22, R.id.md23, R.id.md24, R.id.md25, R.id.md26, R.id.md27, R.id.md28, R.id.md29, R.id.md30, R.id.md31, R.id.md32, R.id.md33, R.id.md34, R.id.md35, R.id.md36, R.id.md37, R.id.md38, R.id.md39, R.id.md40, R.id.md41)
+    private val MH = intArrayOf(R.id.mh0, R.id.mh1, R.id.mh2, R.id.mh3, R.id.mh4, R.id.mh5, R.id.mh6, R.id.mh7, R.id.mh8, R.id.mh9, R.id.mh10, R.id.mh11, R.id.mh12, R.id.mh13, R.id.mh14, R.id.mh15, R.id.mh16, R.id.mh17, R.id.mh18, R.id.mh19, R.id.mh20, R.id.mh21, R.id.mh22, R.id.mh23, R.id.mh24, R.id.mh25, R.id.mh26, R.id.mh27, R.id.mh28, R.id.mh29, R.id.mh30, R.id.mh31, R.id.mh32, R.id.mh33, R.id.mh34, R.id.mh35, R.id.mh36, R.id.mh37, R.id.mh38, R.id.mh39, R.id.mh40, R.id.mh41)
+    private val MW = intArrayOf(R.id.mw0, R.id.mw1, R.id.mw2, R.id.mw3, R.id.mw4, R.id.mw5, R.id.mw6)
+    private val MR = intArrayOf(R.id.mr0, R.id.mr1, R.id.mr2, R.id.mr3, R.id.mr4, R.id.mr5)
+
+    /** Compact 2×2 month: day numbers only, lunar date of today in the header. */
+    fun mini(r: Rc): RemoteViews {
+        val p = r.pal
+        val rv = r.rv(R.layout.w_month_mini)
+        rv.bg(p)
+        val off = if (r.preview) 0 else r.s.calendarOffsetMini
+        val sunFirst = r.s.weekStartsSunday
+        val today = r.now
+        val first = (today.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1); add(Calendar.MONTH, off) }
+        val month = first.get(Calendar.MONTH)
+        val dow = first.get(Calendar.DAY_OF_WEEK)
+        val lead = if (sunFirst) dow - 1 else (dow + 5) % 7
+        val c = (first.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, -lead) }
+        val names = if (sunFirst) listOf("CN", "T2", "T3", "T4", "T5", "T6", "T7") else listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+        names.forEachIndexed { i, n -> rv.text(MW[i], n, if (n == "CN") p.red else p.sub) }
+        val big = r.hDp >= 200
+        var rows = 6
+        for (i in 0..41) {
+            val d = c.get(Calendar.DAY_OF_MONTH)
+            val m = c.get(Calendar.MONTH) + 1
+            val y = c.get(Calendar.YEAR)
+            val inMonth = c.get(Calendar.MONTH) == month
+            if (i == 35 && !inMonth) rows = 5
+            val isToday = y == today.get(Calendar.YEAR) && c.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+            val l = Lunar.convert(d, m, y)
+            val hol = Holidays.isMajor(d, m, y, l)
+            val sunday = c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY
+            val color = when {
+                isToday -> p.onAccent
+                !inMonth -> if (p.dark) 0x4DFFFFFF else 0x40000000
+                hol || sunday -> p.red
+                l.day == 1 || l.day == 15 -> p.accent
+                else -> p.ink
+            }
+            rv.text(MD[i], d.toString(), color)
+            rv.size(MD[i], if (big) 13f else 10.5f)
+            rv.show(MH[i], isToday)
+            if (isToday) rv.tint(p.accent, MH[i])
+            c.add(Calendar.DAY_OF_MONTH, 1)
+        }
+        rv.show(MR[5], rows == 6)
+        rv.text(R.id.mm_title, if (off == 0 || first.get(Calendar.YEAR) == today.get(Calendar.YEAR)) "Tháng ${month + 1}" else "Th${month + 1}/${first.get(Calendar.YEAR)}", p.ink)
+        val lt = Lunar.of(if (off == 0) today else (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 15) })
+        rv.text(R.id.mm_lunar, if (off == 0) "${Bits.lunarShort(lt)} ÂL" else "Hôm nay", if (off == 0) p.accent else p.sub)
+        rv.tint(p.sub, R.id.mm_prev, R.id.mm_next)
+        rv.setOnClickPendingIntent(R.id.mm_prev, Pi.action(r.ctx, PREV, "mini"))
+        rv.setOnClickPendingIntent(R.id.mm_next, Pi.action(r.ctx, NEXT, "mini"))
+        rv.setOnClickPendingIntent(R.id.mm_head, Pi.action(r.ctx, TODAY, "mini"))
+        val viewDate = (first.clone() as Calendar).apply { if (off == 0) set(Calendar.DAY_OF_MONTH, today.get(Calendar.DAY_OF_MONTH)) }
+        val open = Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(viewDate.timeInMillis.toString()).build())
+        rv.setOnClickPendingIntent(android.R.id.background, Pi.activity(r.ctx, "cal_open_mini", open))
+        return rv
+    }
 }

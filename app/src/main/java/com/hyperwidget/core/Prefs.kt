@@ -55,4 +55,7 @@ class Settings(private val ctx: Context) {
     var calendarOffset: Int
         get() = sp.getInt("cal_off", 0)
         set(v) = sp.edit().putInt("cal_off", v).apply()
+    var calendarOffsetMini: Int
+        get() = sp.getInt("cal_off_mini", 0)
+        set(v) = sp.edit().putInt("cal_off_mini", v).apply()
 }

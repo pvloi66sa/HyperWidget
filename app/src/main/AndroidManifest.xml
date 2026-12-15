@@ -86,6 +86,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_month" />
         </receiver>
+        <receiver android:name=".widget.MonthMiniWidget" android:exported="true" android:label="@string/wn_month_mini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_month_mini" />
+        </receiver>
+        <receiver android:name=".widget.DayWidget" android:exported="true" android:label="@string/wn_day">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_day" />
+        </receiver>
         <receiver android:name=".widget.BlocWidget" android:exported="true" android:label="@string/wn_bloc">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_bloc" />

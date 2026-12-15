@@ -301,4 +301,28 @@ object Clocks {
         rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
         return rv
     }
+
+    /** 2×2 day card: big solar date with the lunar date underneath. */
+    fun day(r: Rc): RemoteViews {
+        val p = r.pal
+        val rv = r.rv(R.layout.w_day)
+        rv.bg(p)
+        val c = r.now
+        val l = Bits.lunar(r)
+        val holidays = Holidays.on(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR), l)
+        val special = c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY || holidays.isNotEmpty() ||
+            Holidays.isMajor(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR), l)
+        rv.text(R.id.dy_wd, Fmt.weekday(c).uppercase(), if (special) p.red else p.accent)
+        rv.text(R.id.dy_day, c.get(Calendar.DAY_OF_MONTH).toString(), if (special) p.red else p.ink)
+        rv.size(R.id.dy_day, when { r.hDp >= 200 -> 68f; r.hDp >= 150 -> 56f; else -> 40f })
+        rv.text(R.id.dy_month, "Tháng ${c.get(Calendar.MONTH) + 1}, ${c.get(Calendar.YEAR)}", p.sub)
+        rv.tint(p.faint, R.id.dy_div)
+        rv.text(R.id.dy_lunar, "${Lunar.dayWord(l.day)} tháng ${Lunar.monthName(l.month)}${if (l.leap) " nhuận" else ""}", p.ink)
+        rv.text(R.id.dy_sub, holidays.firstOrNull() ?: "Ngày ${Lunar.dayCanChi(l.jd)}", if (holidays.isNotEmpty()) p.red else p.sub)
+        val roomy = r.hDp >= 140
+        rv.show(R.id.dy_div, roomy)
+        rv.show(R.id.dy_sub, roomy)
+        rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
+        return rv
+    }
 }

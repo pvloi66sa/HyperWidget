@@ -31,9 +31,16 @@ class ActionReceiver : BroadcastReceiver() {
         val arg = seg.getOrNull(2) ?: ""
         val s = HSettings(ctx)
         when (intent.action) {
-            MonthCal.PREV -> { s.calendarOffset = s.calendarOffset - 1; Widgets.update(ctx, Kind.MONTH) }
-            MonthCal.NEXT -> { s.calendarOffset = s.calendarOffset + 1; Widgets.update(ctx, Kind.MONTH) }
-            MonthCal.TODAY -> { s.calendarOffset = 0; Widgets.update(ctx, Kind.MONTH) }
+            MonthCal.PREV, MonthCal.NEXT, MonthCal.TODAY -> {
+                val step = when (intent.action) { MonthCal.PREV -> -1; MonthCal.NEXT -> 1; else -> 0 }
+                if (arg == "mini") {
+                    s.calendarOffsetMini = if (step == 0) 0 else s.calendarOffsetMini + step
+                    Widgets.update(ctx, Kind.MONTH_MINI)
+                } else {
+                    s.calendarOffset = if (step == 0) 0 else s.calendarOffset + step
+                    Widgets.update(ctx, Kind.MONTH)
+                }
+            }
             "wx_refresh" -> {
                 Toast.makeText(ctx, "Đang cập nhật thời tiết…", Toast.LENGTH_SHORT).show()
                 Scheduler.weatherNow(ctx)

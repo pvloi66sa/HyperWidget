@@ -8,6 +8,8 @@
     <string name="wn_stack">Đồng hồ xếp chồng</string>
     <string name="wn_analog">Đồng hồ kim</string>
     <string name="wn_month">Lịch tháng</string>
+    <string name="wn_month_mini">Lịch tháng mini</string>
+    <string name="wn_day">Lịch ngày</string>
     <string name="wn_bloc">Lịch bloc</string>
     <string name="wn_vertical">Đồng hồ dọc</string>
     <string name="wn_strip">Dải mini</string>

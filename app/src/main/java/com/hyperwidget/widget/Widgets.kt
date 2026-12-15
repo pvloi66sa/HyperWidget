@@ -37,6 +37,8 @@ enum class Kind(
     STACK(StackClockWidget::class.java, "Đồng hồ xếp chồng", "Giờ phút cỡ lớn kiểu HyperOS", Category.CLOCK, 2, 2, Clocks::stack, true),
     ANALOG(AnalogClockWidget::class.java, "Đồng hồ kim", "Mặt số tinh tế, kim giây màu cam", Category.CLOCK, 2, 2, Clocks::analog),
     MONTH(W6::class.java, "Lịch tháng", "Lịch âm dương, ngày lễ, chuyển tháng", Category.CLOCK, 4, 4, MonthCal::render),
+    MONTH_MINI(MonthMiniWidget::class.java, "Lịch tháng mini", "Lịch tháng gọn 2×2, ngày âm hôm nay", Category.CLOCK, 2, 2, MonthCal::mini),
+    DAY(DayWidget::class.java, "Lịch ngày", "Ngày dương lớn, ngày âm và can chi", Category.CLOCK, 2, 2, Clocks::day),
     BLOC(BlocWidget::class.java, "Lịch bloc", "Lịch xé truyền thống, ca dao mỗi ngày", Category.CLOCK, 2, 3, Clocks::bloc),
     VERTICAL(W4::class.java, "Đồng hồ dọc", "Giờ, thời tiết và âm lịch xếp dọc", Category.CLOCK, 2, 4, Clocks::vertical, true),
     STRIP(W5::class.java, "Dải mini", "Một dòng gọn: giờ, ngày, thời tiết", Category.CLOCK, 4, 1, Clocks::strip, true),
@@ -154,6 +156,8 @@ class W6 : BaseWidget()
 class StackClockWidget : BaseWidget()
 class AnalogClockWidget : BaseWidget()
 class BlocWidget : BaseWidget()
+class MonthMiniWidget : BaseWidget()
+class DayWidget : BaseWidget()
 class WorldClockWidget : BaseWidget()
 class WeatherWidget : BaseWidget()
 class WeatherSmallWidget : BaseWidget()
