@@ -112,18 +112,40 @@ fun LocationScreen(a: MainActivity, v: Int, back: () -> Unit) {
         }
     }
 
-    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r.values.any { it }) refresh(true) else a.toast("Chưa được cấp quyền vị trí")
+    val bgPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        com.hyperwidget.data.LocationSync.registerPassive(a); a.bump()
     }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r.values.any { it }) {
+            refresh(true)
+            if (!com.hyperwidget.data.LocationSync.background(a)) a.toast("Tiếp theo: chọn “Cho phép mọi lúc” để vị trí tự cập nhật")
+        } else a.toast("Chưa được cấp quyền vị trí")
+    }
+    val bg = remember(v) { com.hyperwidget.data.LocationSync.background(a) }
+    val fixAt = remember(v) { com.hyperwidget.data.LocationSync.lastFix(a) }
+    val interval = remember(v) { com.hyperwidget.core.Settings(a).weatherInterval }
 
     LazyColumn(contentPadding = screenPadding(false)) {
         item { SubHeader("Vị trí thời tiết", back) }
         item {
             HCard {
                 Text(WeatherRepo.place(a).name, color = H.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text(
-                    if (wx != null) "Cập nhật lúc ${Fmt.time(a, com.hyperwidget.core.Settings(a), wx.fetched)} · ${Fmt.temp(com.hyperwidget.core.Settings(a), wx.temp)}" else "Chưa có dữ liệu",
+                val st = com.hyperwidget.core.Settings(a)
+                fun ago(t: Long): String {
+                    val m = (System.currentTimeMillis() - t) / 60_000
+                    return when { m < 1 -> "vừa xong"; m < 60 -> "$m phút trước"; m < 1440 -> "${m / 60} giờ trước"; else -> "${m / 1440} ngày trước" }
+                }
+                if (gps) Text(
+                    if (fixAt > 0) "Vị trí cập nhật ${ago(fixAt)} (${Fmt.time(a, st, fixAt)})" else "Chưa lấy được vị trí",
                     color = H.sub, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp),
+                )
+                Text(
+                    if (wx != null) "Thời tiết cập nhật ${ago(wx.fetched)} (${Fmt.time(a, st, wx.fetched)}) · ${Fmt.temp(st, wx.temp)}" else "Chưa có dữ liệu thời tiết",
+                    color = H.sub, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp),
+                )
+                Text(
+                    "Tự cập nhật mỗi " + (if (interval >= 60) "${interval / 60} giờ" else "$interval phút") + " (đổi ở tab Giao diện → Thời tiết)",
+                    color = H.sub, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp),
                 )
                 Spacer(Modifier.height(12.dp))
                 Pill(if (busy) "Đang cập nhật…" else "Cập nhật ngay", H.accent, onClick = { if (!busy) refresh(gps) }, filled = true)
@@ -132,13 +154,28 @@ fun LocationScreen(a: MainActivity, v: Int, back: () -> Unit) {
         item { SectionTitle("Tự động") }
         item {
             HCard(padding = 6.dp) {
-                SwitchRow("Theo vị trí hiện tại", "Dùng GPS/mạng để lấy thời tiết nơi bạn đang ở", gps, R.drawable.ic_nav, Color(0xFF2FA4FF)) { on ->
+                SwitchRow("Theo vị trí hiện tại", "Thời tiết đi theo bạn khi di chuyển", gps, R.drawable.ic_nav, Color(0xFF2FA4FF)) { on ->
                     if (on) {
                         if (Locator.granted(a)) refresh(true)
                         else perm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                     } else {
                         sp.edit().putBoolean("gps", false).apply()
+                        com.hyperwidget.data.LocationSync.registerPassive(a)
                         refresh(false)
+                    }
+                }
+                if (gps) {
+                    RowDivider()
+                    ListRow(
+                        "Cập nhật vị trí khi không mở app",
+                        if (bg) "Đã bật “Cho phép mọi lúc”: vị trí tự cập nhật theo lịch và khi bạn di chuyển (tiết kiệm pin: dùng chung vị trí với ứng dụng khác)."
+                        else "Cần chọn “Cho phép mọi lúc” trong quyền Vị trí. Nếu không, vị trí chỉ cập nhật khi bạn mở HyperWidget.",
+                        R.drawable.ic_location_on, if (bg) Color(0xFF1DB876) else Color(0xFFFF8A00),
+                    ) {
+                        if (bg) Pill("Đã bật", H.good) else Pill("Bật", H.accent, onClick = {
+                            if (Locator.granted(a)) bgPerm.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                            else perm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }, filled = true)
                     }
                 }
             }
@@ -329,13 +366,20 @@ private fun describe(e: Event) = buildString {
 }
 
 @Composable
-private fun EventDialog(onDismiss: () -> Unit, onSave: (Event) -> Unit) {
+internal fun EventDialog(
+    onDismiss: () -> Unit,
+    initDay: Int? = null,
+    initMonth: Int? = null,
+    initYear: Int? = null,
+    initLunar: Boolean = false,
+    onSave: (Event) -> Unit,
+) {
     val now = Calendar.getInstance()
     var title by remember { mutableStateOf("") }
-    var d by remember { mutableStateOf(now.get(Calendar.DAY_OF_MONTH).toString()) }
-    var m by remember { mutableStateOf((now.get(Calendar.MONTH) + 1).toString()) }
-    var y by remember { mutableStateOf(now.get(Calendar.YEAR).toString()) }
-    var lunar by remember { mutableStateOf(false) }
+    var d by remember { mutableStateOf((initDay ?: now.get(Calendar.DAY_OF_MONTH)).toString()) }
+    var m by remember { mutableStateOf((initMonth ?: (now.get(Calendar.MONTH) + 1)).toString()) }
+    var y by remember { mutableStateOf((initYear ?: now.get(Calendar.YEAR)).toString()) }
+    var lunar by remember { mutableStateOf(initLunar) }
     var yearly by remember { mutableStateOf(true) }
     val emojis = listOf("🎂", "💍", "💝", "🎓", "✈️", "🏠", "🙏", "🎉", "⭐", "👶")
     var emoji by remember { mutableStateOf(emojis[0]) }

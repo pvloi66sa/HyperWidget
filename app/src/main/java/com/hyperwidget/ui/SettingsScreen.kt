@@ -10,7 +10,10 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
@@ -54,6 +57,16 @@ fun SettingsScreen(a: MainActivity, v: Int) {
     val installed = remember(v) { Widgets.installed(a) }
 
     val perms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { a.bump() }
+    val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) a.tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
+        com.hyperwidget.service.Reminders.schedule(a); a.bump()
+    }
+    val bgLoc = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        com.hyperwidget.data.LocationSync.registerPassive(a); a.bump()
+    }
+    val canNotify = remember(v) { com.hyperwidget.service.Reminders.canPost(a) }
+    val bgOk = remember(v) { com.hyperwidget.data.LocationSync.background(a) }
+    val R_ = com.hyperwidget.service.Reminders
 
     @Composable
     fun status(ok: Boolean, onFix: () -> Unit) {
@@ -62,11 +75,46 @@ fun SettingsScreen(a: MainActivity, v: Int) {
 
     LazyColumn(contentPadding = screenPadding()) {
         item { Header("Thiết lập", "Quyền, tối ưu HyperOS và thông tin") }
+        item { SectionTitle("Nhắc nhở") }
+        item {
+            HCard(padding = 6.dp) {
+                if (!canNotify) {
+                    ListRow("Cho phép thông báo", "Cần bật để nhận các nhắc nhở bên dưới", R.drawable.ic_bell, Color(0xFFFF8A00)) {
+                        Pill("Bật", H.accent, onClick = { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }, filled = true)
+                    }
+                    RowDivider()
+                }
+                SwitchRow("Mùng 1 & Rằm", "Nhắc tối hôm trước (19:30) và sáng hôm đó", R_.lunarOn(a), R.drawable.ic_moon, Color(0xFFF5A300)) { R_.set(a, "rem_lunar", it) }
+                RowDivider()
+                SwitchRow("Sự kiện & ngày lễ", "Sinh nhật, ngày giỗ (âm lịch), lễ Tết: báo trước 1 ngày và đúng ngày", R_.eventsOn(a), R.drawable.ic_gift, Color(0xFFF5484A)) { R_.set(a, "rem_events", it) }
+                RowDivider()
+                SwitchRow(
+                    "Bản tin buổi sáng",
+                    "%02d:%02d · thời tiết, mưa, không khí, ngày tốt xấu".format(R_.morningHour(a), R_.morningMinute(a)),
+                    R_.morningOn(a), R.drawable.ic_sun, Color(0xFF2FA4FF),
+                ) { R_.set(a, "rem_morning", it) }
+                if (R_.morningOn(a)) Row(Modifier.padding(start = 56.dp, bottom = 6.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(5 to 30, 6 to 0, 6 to 30, 7 to 0, 7 to 30).forEach { (h, m) ->
+                        val on = R_.morningHour(a) == h && R_.morningMinute(a) == m
+                        Pill("%d:%02d".format(h, m), if (on) H.accent else H.sub, onClick = { R_.setMorningTime(a, h, m) }, filled = on)
+                    }
+                }
+                RowDivider()
+                SwitchRow("Cảnh báo mưa", "Báo khi sắp mưa trong khoảng 2 giờ tới", R_.rainOn(a), R.drawable.ic_drop, Color(0xFF3482FF)) { R_.set(a, "rem_rain", it) }
+            }
+        }
         item { SectionTitle("Quyền cho widget") }
         item {
             HCard(padding = 6.dp) {
                 ListRow("Vị trí", "Thời tiết theo nơi bạn đang ở", R.drawable.ic_place, Color(0xFF2FA4FF)) {
                     status(loc) { perms.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+                }
+                RowDivider()
+                ListRow("Vị trí khi không mở app", "Chọn “Cho phép mọi lúc” để vị trí và thời tiết tự cập nhật", R.drawable.ic_location_on, Color(0xFF10AEB8)) {
+                    status(bgOk) {
+                        if (loc) bgLoc.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        else perms.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
                 }
                 RowDivider()
                 ListRow("Lịch", "Widget Lịch trình đọc sự kiện", R.drawable.ic_event, Color(0xFFF5484A)) {

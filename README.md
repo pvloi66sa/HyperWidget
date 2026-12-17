@@ -20,6 +20,9 @@ Bộ **35 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 
 Một số điểm đáng chú ý:
 
+- **Lịch vạn niên** (tab *Lịch* trong app): lịch tháng âm dương đánh dấu ngày hoàng đạo; xem từng ngày: tốt/xấu, ngày hoàng đạo/hắc đạo (12 vị thần), trực và việc nên làm/kiêng, tuổi xung, giờ hoàng đạo, tiết khí; đổi ngày âm sang dương (tra ngày giỗ). Các widget lịch âm cũng ghi Hoàng đạo/Hắc đạo.
+- **Nhắc nhở thông minh**: Mùng 1 & Rằm (tối hôm trước và sáng hôm đó), sinh nhật/ngày giỗ theo âm lịch và lễ Tết, bản tin thời tiết buổi sáng (nhiệt độ, mưa, không khí, ngày tốt xấu), cảnh báo sắp mưa trong 2 giờ tới. Bật/tắt ở *Thiết lập → Nhắc nhở*.
+- **Thời tiết theo vị trí thật**: khi bật “Theo vị trí hiện tại” và chọn quyền Vị trí *Cho phép mọi lúc*, vị trí tự cập nhật theo chu kỳ đã chọn (30 phút – 4 giờ) và ngay khi bạn di chuyển trên 2 km, kể cả khi không mở app.
 - **5 kiểu giao diện**: Kính mờ (màu chữ tự đổi theo độ sáng của hình nền), Sáng, Tối, Tự động, Màu hình nền. Chỉnh được độ đậm của nền và chọn 8 màu nhấn.
 - **Âm lịch Việt Nam** theo thuật toán Hồ Ngọc Đức (múi giờ UTC+7): can chi, tháng đủ/thiếu, tháng nhuận, tiết khí, giờ hoàng đạo, các ngày lễ âm và dương lịch, đếm ngược đến Tết.
 - **Thời tiết** lấy từ Open-Meteo (miễn phí, không cần tài khoản): nhiệt độ hiện tại, theo giờ, 7 ngày, biên độ nhiệt, AQI. Chọn vị trí theo GPS hoặc tìm thành phố bất kỳ.
@@ -81,7 +84,9 @@ HyperOS hạn chế ứng dụng chạy nền khá mạnh, có thể khiến wid
 3. **Quyền khác**: bật *Hiển thị cửa sổ khi chạy nền*, để chạm vào widget luôn mở được màn hình tương ứng.
 4. Khóa HyperWidget trong Đa nhiệm (nhấn giữ thẻ ứng dụng → biểu tượng ổ khóa).
 
-Những quyền sau là tùy chọn, chỉ cấp khi cần đến widget tương ứng: Vị trí, Lịch, Dữ liệu sử dụng, Không làm phiền, Sửa cài đặt hệ thống (bản đầy đủ có thêm Truy cập thông báo và Gọi điện).
+Để thời tiết đi theo bạn khi di chuyển: *Nội dung → Vị trí thời tiết* → bật **Theo vị trí hiện tại** → bấm **Bật** ở mục “Cập nhật vị trí khi không mở app” và chọn **Cho phép mọi lúc**. Ứng dụng ưu tiên dùng lại vị trí mà ứng dụng khác (Bản đồ, Grab…) vừa lấy nên gần như không tốn pin.
+
+Những quyền sau là tùy chọn, chỉ cấp khi cần đến widget tương ứng: Thông báo (nhắc nhở), Vị trí, Lịch, Dữ liệu sử dụng, Không làm phiền, Sửa cài đặt hệ thống (bản đầy đủ có thêm Truy cập thông báo và Gọi điện).
 
 ## Dành cho người phát triển
 

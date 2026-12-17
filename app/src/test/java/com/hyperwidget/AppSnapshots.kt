@@ -41,10 +41,11 @@ class AppSnapshots {
         Events.save(ctx, Events.create("Sinh nhật mẹ", 12, 3, 1965, true, true, "🎂"))
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         shot(a, "0_widgets")
-        a.tab.intValue = 1; shot(a, "1_style")
-        a.tab.intValue = 2; shot(a, "2_content")
-        a.tab.intValue = 3; shot(a, "3_settings")
-        for (s in listOf("weather", "notes", "todos", "events", "shortcuts", "worldclock", "contacts", "photos")) {
+        a.tab.intValue = 1; shot(a, "1_calendar")
+        a.tab.intValue = 2; shot(a, "2_style")
+        a.tab.intValue = 3; shot(a, "3_content")
+        a.tab.intValue = 4; shot(a, "4_settings")
+        for (s in listOf("weather", "notes", "todos", "events", "shortcuts", "worldclock", "contacts", "photos", "stacks")) {
             a.sub.value = s; shot(a, "sub_$s")
         }
     }

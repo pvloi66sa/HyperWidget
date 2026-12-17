@@ -62,6 +62,9 @@ object Bits {
     }
 }
 
+/** Green used for auspicious (hoàng đạo) markers. */
+internal const val GOOD = 0xFF22C55E.toInt()
+
 object Clocks {
     fun clockWeather(r: Rc): RemoteViews {
         val p = r.pal
@@ -130,7 +133,11 @@ object Clocks {
         val c = r.now
         rv.text(R.id.solar, "${Fmt.weekday(c)}, ${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) + 1}/${c.get(Calendar.YEAR)}", p.ink)
         rv.text(R.id.canchi, "Ngày ${Lunar.dayCanChi(l.jd)} · Tháng ${Lunar.monthCanChi(l.month, l.year)}", p.sub)
-        rv.text(R.id.tiet, "Tiết ${Lunar.tietKhi(l.jd)} · Giờ ${Lunar.hourCanChi(l.jd, c.get(Calendar.HOUR_OF_DAY))}", p.sub)
+        val di = Lunar.dayInfo(l)
+        val sp = android.text.SpannableStringBuilder("Tiết ${Lunar.tietKhi(l.jd)} · ")
+        sp.append(if (di.hoangDao) "Hoàng đạo" else "Hắc đạo", android.text.style.ForegroundColorSpan(if (di.hoangDao) GOOD else p.sub), 0)
+        sp.append(" · Trực ${di.truc}")
+        rv.text(R.id.tiet, sp, p.sub)
         rv.text(R.id.hd_label, "GIỜ HOÀNG ĐẠO", p.sub)
         val hd = Lunar.gioHoangDao(l.jd)
         rv.text(R.id.hoangdao, if (r.wDp >= 380) hd.joinToString(", ") { "${it.first} (${it.second})" } else hd.joinToString(" · ") { it.first }, p.ink)
@@ -288,8 +295,10 @@ object Clocks {
         rv.text(R.id.day, c.get(Calendar.DAY_OF_MONTH).toString(), dayColor)
         rv.size(R.id.day, when { r.hDp >= 320 -> 88f; r.hDp >= 280 -> 72f; r.hDp >= 230 -> 60f; else -> 48f })
         rv.text(R.id.weekday, Fmt.weekday(c), dayColor)
-        rv.text(R.id.holiday, holidays.joinToString(" · "), red)
-        rv.show(R.id.holiday, holidays.isNotEmpty())
+        val di = Lunar.dayInfo(l)
+        if (holidays.isNotEmpty()) rv.text(R.id.holiday, holidays.joinToString(" · "), red)
+        else rv.text(R.id.holiday, "Ngày ${if (di.hoangDao) "hoàng đạo" else "hắc đạo"} · ${di.than}", if (di.hoangDao) GOOD else p.sub)
+        rv.show(R.id.holiday, true)
         rv.tint(p.faint, R.id.divider)
         rv.text(R.id.l_label, "ÂM LỊCH", p.sub)
         rv.text(R.id.l_day, l.day.toString(), red)
@@ -319,7 +328,9 @@ object Clocks {
         rv.text(R.id.dy_month, "Tháng ${c.get(Calendar.MONTH) + 1}, ${c.get(Calendar.YEAR)}", p.sub)
         rv.tint(p.faint, R.id.dy_div)
         rv.text(R.id.dy_lunar, "${Lunar.dayWord(l.day)} tháng ${Lunar.monthName(l.month)}${if (l.leap) " nhuận" else ""}", p.ink)
-        rv.text(R.id.dy_sub, holidays.firstOrNull() ?: "Ngày ${Lunar.dayCanChi(l.jd)}", if (holidays.isNotEmpty()) p.red else p.sub)
+        val di = Lunar.dayInfo(l)
+        if (holidays.isNotEmpty()) rv.text(R.id.dy_sub, holidays.first(), p.red)
+        else rv.text(R.id.dy_sub, "${Lunar.dayCanChi(l.jd)} · ${if (di.hoangDao) "Hoàng đạo" else "Hắc đạo"}", if (di.hoangDao) GOOD else p.sub)
         rv.show(R.id.dy_div, r.hDp >= 160)
         rv.show(R.id.dy_sub, r.hDp >= 140)
         rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))
@@ -343,7 +354,9 @@ object Clocks {
         rv.tint(p.faint, R.id.lm_div)
         rv.text(R.id.lm_solar, "${Fmt.weekday(c)}, ${Fmt.dm(c)}/${c.get(Calendar.YEAR)}", p.sub)
         val holidays = Holidays.on(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR), l)
-        rv.text(R.id.lm_sub, holidays.firstOrNull() ?: "Ngày ${Lunar.dayCanChi(l.jd)} · ${Lunar.tietKhi(l.jd)}", if (holidays.isNotEmpty()) p.red else p.sub)
+        val di = Lunar.dayInfo(l)
+        if (holidays.isNotEmpty()) rv.text(R.id.lm_sub, holidays.first(), p.red)
+        else rv.text(R.id.lm_sub, "${Lunar.dayCanChi(l.jd)} · ${if (di.hoangDao) "Hoàng đạo" else "Hắc đạo"}", if (di.hoangDao) GOOD else p.sub)
         rv.show(R.id.lm_div, r.hDp >= 160)
         rv.show(R.id.lm_sub, r.hDp >= 140)
         rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "calendar"))

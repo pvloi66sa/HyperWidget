@@ -66,3 +66,31 @@ class LunarTest {
         assertEquals(Holidays.epochDay(6, 2, 2027), Holidays.nextTet(from).epochDay)
     }
 }
+
+class DayInfoTest {
+    @Test
+    fun tetGiapThin2024() {
+        // Mùng 1 Tết Giáp Thìn (10/2/2024): ngày Giáp Thìn, tháng Bính Dần, Kim Quỹ hoàng đạo, trực Mãn
+        val l = Lunar.convert(10, 2, 2024)
+        assertEquals("Giáp Thìn", Lunar.dayCanChi(l.jd))
+        val d = Lunar.dayInfo(l)
+        assertEquals("Kim Quỹ", d.than)
+        assertTrue(d.hoangDao)
+        assertEquals("Mãn", d.truc)
+        assertEquals("Tuất", d.xung)
+    }
+
+    @Test
+    fun spiritsAndTrucCycle() {
+        // consecutive days walk the 12 spirits and (within one solar-term month) the 12 trực in order
+        var prev = Lunar.dayInfo(Lunar.convert(10, 12, 2026))
+        for (d in 11..20) {
+            val cur = Lunar.dayInfo(Lunar.convert(d, 12, 2026))
+            assertEquals((Lunar.THAN.indexOf(prev.than) + 1) % 12, Lunar.THAN.indexOf(cur.than))
+            assertEquals((Lunar.TRUC.indexOf(prev.truc) + 1) % 12, Lunar.TRUC.indexOf(cur.truc))
+            prev = cur
+        }
+        // exactly six hoàng đạo spirits
+        assertEquals(6, (0 until 12).count { i -> Lunar.dayInfo(Lunar.convert(1 + i, 3, 2026)).hoangDao })
+    }
+}

@@ -22,12 +22,34 @@ import com.hyperwidget.widget.Widgets
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
-/** Periodic housekeeping: refresh weather when stale and repaint every widget. */
+/**
+ * Location first (when "follow my location" is on), then weather: re-locates once the
+ * last fix is older than the refresh interval and refreshes weather when it is stale
+ * or the phone has moved.
+ */
+object WeatherSync {
+    fun run(ctx: Context, force: Boolean): Boolean {
+        val interval = Settings(ctx).weatherInterval
+        var moved = false
+        if (com.hyperwidget.data.LocationSync.enabled(ctx)) {
+            val age = System.currentTimeMillis() - com.hyperwidget.data.LocationSync.lastFix(ctx)
+            if (force || age > interval * 60_000L - 120_000L) {
+                moved = com.hyperwidget.data.LocationSync.update(ctx, (interval * 60_000L / 2).coerceAtLeast(5 * 60_000L)) ==
+                    com.hyperwidget.data.LocationSync.Result.MOVED
+            }
+        }
+        val ok = if (force || moved || WeatherRepo.isStale(ctx, interval - 5)) WeatherRepo.refresh(ctx) != null else true
+        Prefs.sp(ctx).edit().putLong("sync_last", System.currentTimeMillis()).apply()
+        return ok
+    }
+}
+
+/** Periodic housekeeping: location + weather when due, then repaint every widget. */
 class RefreshWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
     override fun doWork(): Result {
         val ctx = applicationContext
-        val s = Settings(ctx)
-        if (WeatherRepo.isStale(ctx, s.weatherInterval - 5)) WeatherRepo.refresh(ctx)
+        WeatherSync.run(ctx, force = false)
+        com.hyperwidget.service.Reminders.rainCheck(ctx)
         Scheduler.checkDayChange(ctx)
         com.hyperwidget.widget.Stacks.autoAdvance(ctx)
         Widgets.updateAll(ctx)
@@ -38,9 +60,19 @@ class RefreshWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
 
 class WeatherWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
     override fun doWork(): Result {
-        val ok = WeatherRepo.refresh(applicationContext) != null
+        val ok = WeatherSync.run(applicationContext, force = inputData.getBoolean("force", false))
         Widgets.updateWeather(applicationContext)
+        com.hyperwidget.service.Reminders.rainCheck(applicationContext)
+        Scheduler.weatherAlarm(applicationContext)
         return if (ok || runAttemptCount >= 2) Result.success() else Result.retry()
+    }
+}
+
+/** Backup timer: HyperOS may hold back WorkManager, so an alarm also nudges the refresh. */
+class WeatherAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        Scheduler.weatherNow(ctx, force = false)
+        Scheduler.weatherAlarm(ctx)
     }
 }
 
@@ -54,18 +86,35 @@ object Scheduler {
         } catch (e: Exception) {
         }
         midnight(ctx)
+        weatherAlarm(ctx)
+        com.hyperwidget.data.LocationSync.registerPassive(ctx)
+        Reminders.schedule(ctx)
     }
 
-    fun weatherNow(ctx: Context) {
+    fun weatherNow(ctx: Context, force: Boolean = true) {
         try {
-            val req = OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(net()).build()
+            val req = OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(net())
+                .setInputData(androidx.work.Data.Builder().putBoolean("force", force).build())
+                .setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .build()
             WorkManager.getInstance(ctx).enqueueUniqueWork("wx_now", ExistingWorkPolicy.REPLACE, req)
         } catch (e: Exception) {
         }
     }
 
+    /** Next backup refresh after one interval (inexact, allowed while idle). */
+    fun weatherAlarm(ctx: Context) {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = PendingIntent.getBroadcast(ctx, 8, Intent(ctx, WeatherAlarmReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val at = System.currentTimeMillis() + Settings(ctx).weatherInterval * 60_000L
+        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) } catch (e: Exception) {}
+    }
+
     fun weatherIfStale(ctx: Context) {
-        if (WeatherRepo.isStale(ctx, Settings(ctx).weatherInterval)) weatherNow(ctx)
+        val s = Settings(ctx)
+        val locDue = com.hyperwidget.data.LocationSync.enabled(ctx) &&
+            System.currentTimeMillis() - com.hyperwidget.data.LocationSync.lastFix(ctx) > s.weatherInterval * 60_000L
+        if (locDue || WeatherRepo.isStale(ctx, s.weatherInterval)) weatherNow(ctx, force = false)
     }
 
     /** Repaint everything once a new day starts, also resetting the month widget to today. */

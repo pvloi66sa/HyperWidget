@@ -42,9 +42,12 @@ class MainActivity : ComponentActivity() {
         Thread {
             Palette.refreshWallpaper(this)
             Scheduler.checkDayChange(this)
-            if (WeatherRepo.isStale(this, Settings(this).weatherInterval)) {
-                if (Prefs.sp(this).getBoolean("gps", false)) Locator.locate(this) { WeatherRepo.refresh(this) } else WeatherRepo.refresh(this)
-            }
+            // Opening the app always allows a foreground fix: follow the phone if it moved.
+            val loc = com.hyperwidget.data.LocationSync
+            val moved = loc.enabled(this) && System.currentTimeMillis() - loc.lastFix(this) > 10 * 60_000 &&
+                loc.update(this, 10 * 60_000L) == com.hyperwidget.data.LocationSync.Result.MOVED
+            if (moved || WeatherRepo.isStale(this, Settings(this).weatherInterval)) WeatherRepo.refresh(this)
+            runOnUiThread { bump() }
         }.start()
         setContent { HyperTheme { HyperApp(this) } }
     }
@@ -70,9 +73,10 @@ class MainActivity : ComponentActivity() {
     private fun route(i: Intent?) {
         when (val s = i?.data?.pathSegments?.firstOrNull() ?: i?.data?.host?.takeIf { it != "app" }) {
             null, "home" -> {}
-            "style" -> { tab.intValue = 1; sub.value = null }
-            "settings", "permissions" -> { tab.intValue = 3; sub.value = null }
-            else -> { tab.intValue = 2; sub.value = s }
+            "calendar", "lich" -> { tab.intValue = 1; sub.value = null }
+            "style" -> { tab.intValue = 2; sub.value = null }
+            "settings", "permissions" -> { tab.intValue = 4; sub.value = null }
+            else -> { tab.intValue = 3; sub.value = s }
         }
     }
 

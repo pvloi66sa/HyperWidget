@@ -42,7 +42,8 @@ private data class Tab(val label: String, val icon: Int)
 
 private val TABS = listOf(
     Tab("Widget", R.drawable.ic_widgets),
-    Tab("Tùy chỉnh", R.drawable.ic_palette),
+    Tab("Lịch", R.drawable.ic_event),
+    Tab("Giao diện", R.drawable.ic_palette),
     Tab("Nội dung", R.drawable.ic_note),
     Tab("Thiết lập", R.drawable.ic_settings),
 )
@@ -66,9 +67,10 @@ fun HyperApp(a: MainActivity) {
         AnimatedContent(targetState = sub ?: "tab$tab", transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "nav") { s ->
             when (s) {
                 "tab0" -> GalleryScreen(a, v)
-                "tab1" -> StyleScreen(a, v)
-                "tab2" -> ContentScreen(a, v)
-                "tab3" -> SettingsScreen(a, v)
+                "tab1" -> CalendarScreen(a, v)
+                "tab2" -> StyleScreen(a, v)
+                "tab3" -> ContentScreen(a, v)
+                "tab4" -> SettingsScreen(a, v)
                 else -> SubScreen(a, s, v) { a.sub.value = null }
             }
         }
@@ -102,7 +104,7 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomBar(selected: Int,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(painterResource(t.icon), t.label, tint = if (on) H.accent else H.sub, modifier = Modifier.size(22.dp))
-                Text(t.label, color = if (on) H.accent else H.sub, fontSize = 11.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
+                Text(t.label, color = if (on) H.accent else H.sub, fontSize = 10.5.sp, maxLines = 1, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
             }
         }
     }

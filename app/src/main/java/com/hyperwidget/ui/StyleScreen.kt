@@ -145,7 +145,7 @@ fun StyleScreen(a: MainActivity, v: Int) {
             HCard {
                 Text("Đơn vị nhiệt độ", color = H.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 8.dp, start = 4.dp))
                 Segmented(listOf("°C", "°F"), if (s.fahrenheit) 1 else 0) { s.fahrenheit = it == 1 }
-                Text("Tự cập nhật", color = H.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp, start = 4.dp))
+                Text("Tự cập nhật thời tiết & vị trí", color = H.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp, start = 4.dp))
                 val opts = listOf(30, 60, 120, 240)
                 Segmented(listOf("30 phút", "1 giờ", "2 giờ", "4 giờ"), opts.indexOf(s.weatherInterval).coerceAtLeast(0)) { s.weatherInterval = opts[it] }
                 Spacer(Modifier.height(6.dp))

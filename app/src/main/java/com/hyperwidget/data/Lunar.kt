@@ -209,4 +209,70 @@ object Lunar {
         d <= 10 -> "Mùng $d"
         else -> d.toString()
     }
+
+    // ------------------------------------------------------------ Lịch vạn niên (day quality)
+
+    /** The 12 day spirits; 6 are hoàng đạo (auspicious), 6 hắc đạo. */
+    val THAN = arrayOf("Thanh Long", "Minh Đường", "Thiên Hình", "Chu Tước", "Kim Quỹ", "Kim Đường", "Bạch Hổ", "Ngọc Đường", "Thiên Lao", "Huyền Vũ", "Tư Mệnh", "Câu Trận")
+    private val THAN_GOOD = booleanArrayOf(true, true, false, false, true, true, false, true, false, false, true, false)
+
+    /** Day spirit index: Thanh Long falls on Tý in months 1/7, Dần in 2/8 … Tuất in 6/12, then runs through the chi. */
+    fun dayThan(l: LunarDate): Int {
+        val start = ((l.month - 1) % 6) * 2
+        return Math.floorMod((l.jd + 1) % 12 - start, 12)
+    }
+
+    fun isHoangDaoDay(l: LunarDate) = THAN_GOOD[dayThan(l)]
+
+    /** 12 trực, counted from the solar-term month (tháng tiết khí) as is traditional. */
+    val TRUC = arrayOf("Kiến", "Trừ", "Mãn", "Bình", "Định", "Chấp", "Phá", "Nguy", "Thành", "Thu", "Khai", "Bế")
+    private val TRUC_GOOD = arrayOf(
+        "Xuất hành, khai trương, nhậm chức", "Cúng tế, chữa bệnh, dọn dẹp nhà cửa", "Cầu tài, cúng tế, khai trương",
+        "Sửa sang nhà cửa, làm đường", "Cưới hỏi, ký kết, mua bán", "Tu sửa, trồng cây, mua sắm",
+        "Phá dỡ nhà cũ, chữa bệnh", "Cúng bái, lễ chùa", "Khai trương, cưới hỏi, nhập học, xây dựng",
+        "Thu hoạch, thu nợ, nhập kho", "Khai trương, cưới hỏi, xuất hành, nhập học", "Đắp đê, lấp hố, xây tường",
+    )
+    private val TRUC_BAD = arrayOf(
+        "Động thổ, đào giếng", "Cưới hỏi, xuất vốn", "Kiện tụng, nhậm chức",
+        "Đào đất, việc trọng đại", "Kiện tụng, đi xa", "Chuyển nhà, xuất hành xa",
+        "Cưới hỏi, khai trương, ký kết", "Leo cao, đi sông nước, việc mạo hiểm", "Kiện tụng, tranh chấp",
+        "Khai trương, an táng", "An táng, động thổ", "Khai trương, nhậm chức, chữa mắt",
+    )
+    /** 1 = tốt, 0 = bình thường, -1 = xấu */
+    private val TRUC_RATE = intArrayOf(0, 1, 1, 0, 1, 0, -1, -1, 1, 0, 1, -1)
+
+    private fun monthChiByTiet(jd: Int): Int {
+        val deg = Math.toDegrees(sunLongRad(jd + 1))
+        val k = floor(((deg - 315.0) % 360.0 + 360.0) % 360.0 / 30.0).toInt()
+        return (2 + k) % 12
+    }
+
+    fun truc(jd: Int): Int = Math.floorMod((jd + 1) % 12 - monthChiByTiet(jd), 12)
+
+    data class DayInfo(
+        val than: String,
+        val hoangDao: Boolean,
+        val truc: String,
+        val good: String,
+        val bad: String,
+        val xung: String,
+        /** 1 tốt, 0 bình thường, -1 xấu */
+        val rating: Int,
+    ) {
+        val ratingText: String get() = when (rating) { 1 -> "Ngày tốt"; -1 -> "Ngày xấu"; else -> "Ngày bình thường" }
+        val label: String get() = (if (hoangDao) "Hoàng đạo" else "Hắc đạo") + " ($than)"
+    }
+
+    fun dayInfo(l: LunarDate): DayInfo {
+        val t = truc(l.jd)
+        val hd = isHoangDaoDay(l)
+        val tr = TRUC_RATE[t]
+        val rating = when {
+            hd && tr >= 0 -> 1
+            !hd && tr <= 0 -> if (tr < 0) -1 else 0
+            else -> 0
+        }
+        val dayChi = (l.jd + 1) % 12
+        return DayInfo(THAN[dayThan(l)], hd, TRUC[t], TRUC_GOOD[t], TRUC_BAD[t], CHI[(dayChi + 6) % 12], rating)
+    }
 }

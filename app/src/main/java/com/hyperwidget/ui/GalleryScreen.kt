@@ -144,6 +144,8 @@ private fun TodayHero(a: MainActivity, v: Int) {
             }
             Spacer(Modifier.size(14.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val di = Lunar.dayInfo(l)
+                HeroChip("${if (di.rating > 0) "✅" else if (di.rating < 0) "⚠️" else "◽"} ${di.ratingText} · ${di.label}")
                 HeroChip("Ngày ${Lunar.dayCanChi(l.jd)}")
                 HeroChip("Tiết ${Lunar.tietKhi(l.jd)}")
                 HeroChip("🧧 Tết còn $daysToTet ngày")
@@ -165,7 +167,7 @@ private fun Welcome(a: MainActivity) {
             color = H.sub, fontSize = 13.5.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp),
         )
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill("Tối ưu HyperOS", H.accent, onClick = { a.tab.intValue = 3 }, filled = true)
+            Pill("Tối ưu HyperOS", H.accent, onClick = { a.tab.intValue = 4 }, filled = true)
             Pill("Đã hiểu", H.sub, onClick = {
                 a.getSharedPreferences("cfg", 0).edit().putBoolean("welcome_done", true).apply()
             })
