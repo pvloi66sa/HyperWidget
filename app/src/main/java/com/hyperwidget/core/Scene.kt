@@ -162,6 +162,16 @@ object Scene {
             p.shader = null
         }
 
+        // pale skies (snow, fog, overcast days) get an even veil so white text keeps its contrast
+        val veil = when {
+            phase == Phase.NIGHT -> 0
+            sky == Sky.SNOW || sky == Sky.FOG -> 0x30
+            sky == Sky.CLOUDY || sky == Sky.DRIZZLE -> 0x1C
+            sky == Sky.PARTLY -> 0x22
+            sky == Sky.CLEAR && phase == Phase.DAY -> 0x12
+            else -> 0
+        }
+        if (veil > 0) c.drawColor(veil shl 24 or 0x1A2433)
         // gentle shade at the bottom so white text stays readable
         p.shader = LinearGradient(0f, h * 0.55f, 0f, h.toFloat(), 0x00000000, 0x2E000000, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
