@@ -82,6 +82,6 @@ fun SubScreen(a: MainActivity, route: String, v: Int, back: () -> Unit) {
         "shortcuts" -> ShortcutsScreen(a, v, back)
         "worldclock" -> WorldClockScreen(a, v, back)
         "stacks" -> StacksScreen(a, v, back)
-        else -> NotesScreen(a, v, back)
+        else -> if (route.startsWith("countdown:")) CountdownPicker(a, v, route.removePrefix("countdown:").toIntOrNull() ?: 0, back) else NotesScreen(a, v, back)
     }
 }

@@ -71,34 +71,97 @@ object Notes {
 
 // ---------------------------------------------------------------- To-dos
 
-data class Todo(val id: String, val text: String, val done: Boolean, val created: Long, val important: Boolean = false)
+data class Todo(
+    val id: String,
+    val text: String,
+    val done: Boolean,
+    val created: Long,
+    val important: Boolean = false,
+    /** Due time in epoch millis, 0 = no due date. */
+    val due: Long = 0L,
+) {
+    fun overdue(now: Long = System.currentTimeMillis()) = !done && due in 1 until now
+}
 
 object Todos {
     fun all(ctx: Context): List<Todo> {
         val a = loadArr(ctx, "todos")
         return (0 until a.length()).map { a.getJSONObject(it) }.map {
-            Todo(it.getString("id"), it.optString("text"), it.optBoolean("done"), it.optLong("created"), it.optBoolean("imp"))
+            Todo(it.getString("id"), it.optString("text"), it.optBoolean("done"), it.optLong("created"), it.optBoolean("imp"), it.optLong("due", 0))
         }
     }
 
-    /** Open items first (important first, newest first), then completed ones. */
+    fun get(ctx: Context, id: String) = all(ctx).firstOrNull { it.id == id }
+
+    /** Open items first: dated ones soonest first, then undated (important, newest); completed last. */
     fun sorted(ctx: Context): List<Todo> = all(ctx).sortedWith(
-        compareBy<Todo> { it.done }.thenByDescending { it.important }.thenByDescending { it.created },
+        compareBy<Todo> { it.done }
+            .thenBy { if (it.due > 0) 0 else 1 }
+            .thenBy { if (it.due > 0) it.due else 0L }
+            .thenByDescending { it.important }
+            .thenByDescending { it.created },
     )
 
-    private fun write(ctx: Context, list: List<Todo>) = saveArr(ctx, "todos", JSONArray().apply {
-        list.forEach { put(JSONObject().put("id", it.id).put("text", it.text).put("done", it.done).put("created", it.created).put("imp", it.important)) }
-    })
+    private fun write(ctx: Context, list: List<Todo>) {
+        saveArr(ctx, "todos", JSONArray().apply {
+            list.forEach {
+                put(JSONObject().put("id", it.id).put("text", it.text).put("done", it.done).put("created", it.created).put("imp", it.important).put("due", it.due))
+            }
+        })
+        com.hyperwidget.service.TodoAlarms.sync(ctx)
+    }
 
-    fun add(ctx: Context, text: String, important: Boolean = false) {
+    fun add(ctx: Context, text: String, important: Boolean = false, due: Long = 0L) {
         if (text.isBlank()) return
-        write(ctx, all(ctx) + Todo(newId(), text.trim(), false, System.currentTimeMillis(), important))
+        write(ctx, all(ctx) + Todo(newId(), text.trim(), false, System.currentTimeMillis(), important, due))
     }
 
     fun update(ctx: Context, t: Todo) = write(ctx, all(ctx).map { if (it.id == t.id) t else it })
     fun toggle(ctx: Context, id: String) = write(ctx, all(ctx).map { if (it.id == id) it.copy(done = !it.done) else it })
+    fun complete(ctx: Context, id: String) = write(ctx, all(ctx).map { if (it.id == id) it.copy(done = true) else it })
     fun delete(ctx: Context, id: String) = write(ctx, all(ctx).filter { it.id != id })
     fun clearDone(ctx: Context) = write(ctx, all(ctx).filter { !it.done })
+
+    /** Quick due presets: tonight 20:00 (or in 1 h if later), tomorrow 08:00. */
+    fun tonight(): Long {
+        val c = java.util.Calendar.getInstance()
+        val t = (c.clone() as java.util.Calendar).apply { set(java.util.Calendar.HOUR_OF_DAY, 20); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
+        return if (t.timeInMillis > c.timeInMillis + 30 * 60_000) t.timeInMillis else (c.timeInMillis / 60_000 + 60) * 60_000
+    }
+
+    fun tomorrowMorning(): Long = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_MONTH, 1); set(java.util.Calendar.HOUR_OF_DAY, 8); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** Compact form for widgets: "15:00" today, "Mai 08:00" tomorrow, else "19/12". */
+    fun shortDue(ctx: Context, due: Long, now: Long = System.currentTimeMillis()): String {
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = due }
+        val dayDiff = Holidays.epochDay(c.get(java.util.Calendar.DAY_OF_MONTH), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.YEAR)) -
+            Holidays.todayEpoch(java.util.Calendar.getInstance().apply { timeInMillis = now })
+        val time = com.hyperwidget.core.Fmt.time(ctx, com.hyperwidget.core.Settings(ctx), due)
+        return when (dayDiff) {
+            0L -> time
+            1L -> "Mai $time"
+            else -> com.hyperwidget.core.Fmt.dm(c)
+        }
+    }
+
+    /** "Hôm nay 15:00", "Ngày mai 08:00", "T5 19/12 09:00", prefixed "Quá hạn" when late. */
+    fun dueLabel(ctx: Context, due: Long, now: Long = System.currentTimeMillis()): String {
+        if (due <= 0) return ""
+        val s = com.hyperwidget.core.Settings(ctx)
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = due }
+        val dayDiff = Holidays.epochDay(c.get(java.util.Calendar.DAY_OF_MONTH), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.YEAR)) -
+            Holidays.todayEpoch(java.util.Calendar.getInstance().apply { timeInMillis = now })
+        val time = com.hyperwidget.core.Fmt.time(ctx, s, due)
+        val day = when (dayDiff) {
+            0L -> "Hôm nay"
+            1L -> "Ngày mai"
+            -1L -> "Hôm qua"
+            else -> "${com.hyperwidget.core.Fmt.wdShort(c)} ${com.hyperwidget.core.Fmt.dm(c)}"
+        }
+        return (if (due < now) "Quá hạn · " else "") + "$day $time"
+    }
 }
 
 // ---------------------------------------------------------------- Personal events / countdowns
@@ -181,9 +244,18 @@ object Events {
             .sortedWith(compareBy<Occurrence> { it.epochDay }.thenBy { if (it.eventId != null) 0 else 1 })
             .take(limit)
 
-    /** The countdown target: pinned personal event, or the next Tết. */
-    fun countdown(ctx: Context, fromEpoch: Long): Occurrence {
-        val id = pinned(ctx)
+    /** Per-widget choice: an event id, [TET], or "holiday:<title>". Null = use the default pin. */
+    fun widgetTarget(ctx: Context, widgetId: Int): String? = Prefs.store(ctx, "data").getString("cd_w_$widgetId", null)
+    fun setWidgetTarget(ctx: Context, widgetId: Int, target: String) = Prefs.store(ctx, "data").edit().putString("cd_w_$widgetId", target).apply()
+    fun clearWidgetTarget(ctx: Context, widgetId: Int) = Prefs.store(ctx, "data").edit().remove("cd_w_$widgetId").apply()
+
+    /** The countdown target: this widget's choice, else the default pin, else the next Tết. */
+    fun countdown(ctx: Context, fromEpoch: Long, widgetId: Int = 0): Occurrence {
+        val id = (if (widgetId != 0) widgetTarget(ctx, widgetId) else null) ?: pinned(ctx)
+        if (id.startsWith("holiday:")) {
+            val title = id.removePrefix("holiday:")
+            Holidays.upcoming(fromEpoch, 400).firstOrNull { it.title == title }?.let { return it }
+        }
         if (id != TET) {
             all(ctx).firstOrNull { it.id == id }?.let { e ->
                 e.next(fromEpoch)?.let { d -> return Occurrence(e.title, d, e.lunar, true, e.emoji, e.id) }

@@ -210,6 +210,24 @@ private fun DaySheet(a: MainActivity, epoch: Long, v: Int, onAdd: () -> Unit) {
             Pill(info.ratingText, when (info.rating) { 1 -> GOOD; -1 -> BAD; else -> H.sub }, filled = info.rating != 0)
             Pill(info.label, if (info.hoangDao) GOOD else BAD)
         }
+        val wx = remember(v) { com.hyperwidget.data.WeatherRepo.cached(a) }
+        val fc = wx?.days?.firstOrNull { day ->
+            val dc = Calendar.getInstance().apply { timeInMillis = day.time * 1000 }
+            Holidays.epochDay(dc.get(Calendar.DAY_OF_MONTH), dc.get(Calendar.MONTH) + 1, dc.get(Calendar.YEAR)) == epoch
+        }
+        if (fc != null) {
+            val st = Settings(a)
+            Row(
+                Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(H.cardAlt).padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.foundation.Image(painterResource(com.hyperwidget.data.WxCode.icon(fc.code, true)), null, Modifier.size(34.dp))
+                Column(Modifier.padding(start = 10.dp).weight(1f)) {
+                    Text("${com.hyperwidget.data.WxCode.text(fc.code)} · ${Fmt.temp(st, fc.min)} – ${Fmt.temp(st, fc.max)}", color = H.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                    Text("Khả năng mưa ${fc.pop}% · UV ${fc.uv.toInt()} · ${wx.place.substringBefore(",")}", color = H.sub, fontSize = 12.5.sp)
+                }
+            }
+        }
         (holidays.map { "🎌 $it" } + mine.map { "${it.emoji} ${it.title}" }).forEach {
             Text(it, color = H.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
         }

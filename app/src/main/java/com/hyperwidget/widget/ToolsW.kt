@@ -65,12 +65,13 @@ object ToolsW {
         rv.bg(p)
         var list: List<Todo> = Todos.sorted(r.ctx)
         if (list.isEmpty() && r.preview) list = listOf(
-            Todo("a", "Nộp báo cáo quý", false, 3, true), Todo("b", "Gọi điện cho mẹ", false, 2), Todo("c", "Mua quà sinh nhật", false, 1),
+            Todo("a", "Nộp báo cáo quý", false, 3, true, System.currentTimeMillis() + 3 * 3_600_000L), Todo("b", "Gọi điện cho mẹ", false, 2), Todo("c", "Mua quà sinh nhật", false, 1),
             Todo("d", "Đặt lịch bảo dưỡng xe", true, 0),
         )
         val open = list.count { !it.done }
         rv.text(R.id.td_title, "Việc cần làm", p.accent)
-        rv.text(R.id.td_count, if (open == 0) "Đã xong hết" else "$open việc còn lại", p.sub)
+        val late = list.count { it.overdue() }
+        rv.text(R.id.td_count, when { open == 0 -> "Đã xong hết"; late > 0 -> "$open việc · $late quá hạn"; else -> "$open việc còn lại" }, if (late > 0) p.red else p.sub)
         rv.tint(p.accent, R.id.td_add_bg)
         rv.tint(p.onAccent, R.id.td_add_icon)
         val capacity = ((r.hDp - 62) / 26).coerceIn(1, 7)
@@ -80,8 +81,16 @@ object ToolsW {
             rv.show(TR[i], t != null)
             if (t == null) continue
             rv.setImageViewResource(TK[i], if (t.done) R.drawable.ic_circle_check else R.drawable.ic_circle)
-            rv.tint(if (t.done) p.accent else if (t.important) p.red else p.sub, TK[i])
-            rv.text(TX[i], t.text, if (t.done) p.sub else p.ink)
+            rv.tint(if (t.done) p.accent else if (t.important || t.overdue()) p.red else p.sub, TK[i])
+            if (t.due > 0 && !t.done) {
+                val late = t.overdue()
+                val label = Todos.shortDue(r.ctx, t.due)
+                val sp = android.text.SpannableStringBuilder()
+                sp.append(label, android.text.style.ForegroundColorSpan(if (late) p.red else p.accent), 0)
+                sp.setSpan(android.text.style.RelativeSizeSpan(0.85f), 0, sp.length, 0)
+                sp.append(" · " + t.text)
+                rv.text(TX[i], sp, p.ink)
+            } else rv.text(TX[i], t.text, if (t.done) p.sub else p.ink)
             rv.setOnClickPendingIntent(TK[i], Pi.action(r.ctx, "todo_toggle", t.id))
             rv.setOnClickPendingIntent(TX[i], Pi.app(r.ctx, "todos"))
         }
@@ -100,7 +109,7 @@ object ToolsW {
         val p = r.pal
         val rv = r.rv(R.layout.w_countdown)
         val today = Holidays.todayEpoch(r.now)
-        val o = Events.countdown(r.ctx, today)
+        val o = Events.countdown(r.ctx, today, r.id)
         rv.bg(p.copy(stroke = false), p.accent)
         val n = o.epochDay - today
         rv.text(R.id.cd_emoji, o.emoji, 0xFFFFFFFF.toInt())
@@ -121,7 +130,7 @@ object ToolsW {
         val c = Holidays.calOf(o.epochDay)
         val l = Lunar.of(c)
         rv.text(R.id.cd_date, "${Fmt.wdShort(c)}, ${Fmt.dm(c)}/${c.get(Calendar.YEAR)}" + if (o.lunar) " · ${Bits.lunarShort(l)} ÂL" else "", 0xD9FFFFFF.toInt())
-        rv.setOnClickPendingIntent(android.R.id.background, Pi.app(r.ctx, "events"))
+        rv.setOnClickPendingIntent(android.R.id.background, Pi.app(r.ctx, if (r.id != 0 && !r.preview) "countdown/${r.id}" else "events"))
         return rv
     }
 

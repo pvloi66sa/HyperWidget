@@ -63,6 +63,7 @@
         <receiver android:name=".service.TickReceiver" android:exported="false" />
         <receiver android:name=".service.WeatherAlarmReceiver" android:exported="false" />
         <receiver android:name=".service.ReminderReceiver" android:exported="false" />
+        <receiver android:name=".service.TodoAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.LocationReceiver" android:exported="false" />
         <receiver android:name=".service.SystemEventReceiver" android:exported="true">
             <intent-filter>

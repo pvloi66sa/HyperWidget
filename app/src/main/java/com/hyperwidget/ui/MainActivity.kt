@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
         when (val s = i?.data?.pathSegments?.firstOrNull() ?: i?.data?.host?.takeIf { it != "app" }) {
             null, "home" -> {}
             "calendar", "lich" -> { tab.intValue = 1; sub.value = null }
+            "countdown" -> { tab.intValue = 3; sub.value = "countdown:" + (i?.data?.pathSegments?.getOrNull(1) ?: "0") }
             "style" -> { tab.intValue = 2; sub.value = null }
             "settings", "permissions" -> { tab.intValue = 4; sub.value = null }
             else -> { tab.intValue = 3; sub.value = s }

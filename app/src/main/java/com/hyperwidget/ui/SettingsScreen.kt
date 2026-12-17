@@ -65,6 +65,26 @@ fun SettingsScreen(a: MainActivity, v: Int) {
         com.hyperwidget.data.LocationSync.registerPassive(a); a.bump()
     }
     val canNotify = remember(v) { com.hyperwidget.service.Reminders.canPost(a) }
+    val exportDoc = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) try {
+            a.contentResolver.openOutputStream(uri)?.use { it.write(com.hyperwidget.core.Backup.export(a).toByteArray()) }
+            a.toast("Đã sao lưu")
+        } catch (e: Exception) { a.toast("Không lưu được tệp") }
+    }
+    val importDoc = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) try {
+            val text = a.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+            val n = com.hyperwidget.core.Backup.import(a, text)
+            com.hyperwidget.service.TodoAlarms.sync(a)
+            com.hyperwidget.service.Reminders.schedule(a)
+            Thread { Widgets.updateAll(a) }.start()
+            a.toast("Đã khôi phục $n mục")
+        } catch (e: Exception) { a.toast(e.message?.takeIf { it.startsWith("Không") } ?: "Tệp không hợp lệ") }
+    }
+    val lastRun = remember(v) { com.hyperwidget.core.Prefs.sp(a).getLong("sync_last", 0) }
+    val interval = remember(v) { com.hyperwidget.core.Settings(a).weatherInterval }
+    val wxAt = remember(v) { com.hyperwidget.data.WeatherRepo.cached(a)?.fetched ?: 0L }
+    val fixAt = remember(v) { com.hyperwidget.data.LocationSync.lastFix(a) }
     val bgOk = remember(v) { com.hyperwidget.data.LocationSync.background(a) }
     val R_ = com.hyperwidget.service.Reminders
 
@@ -182,6 +202,44 @@ fun SettingsScreen(a: MainActivity, v: Int) {
                 })
                 RowDivider()
                 ListRow("4. Khóa trong Đa nhiệm", "Mở Đa nhiệm, nhấn giữ thẻ HyperWidget và chọn biểu tượng ổ khóa", R.drawable.ic_lock, Color(0xFF8E98A8))
+            }
+        }
+        item { SectionTitle("Hoạt động nền") }
+        item {
+            HCard(padding = 6.dp) {
+                fun ago(t: Long) = if (t <= 0) "chưa có" else ((System.currentTimeMillis() - t) / 60_000).let { m ->
+                    when { m < 1 -> "vừa xong"; m < 60 -> "$m phút trước"; m < 1440 -> "${m / 60} giờ ${m % 60} phút trước"; else -> "${m / 1440} ngày trước" }
+                }
+                val stale = lastRun > 0 && System.currentTimeMillis() - lastRun > maxOf(90L, interval * 2L) * 60_000L
+                val never = lastRun <= 0
+                ListRow(
+                    if (stale) "HyperOS có thể đang chặn chạy nền" else if (never) "Chưa chạy nền lần nào" else "Đang hoạt động bình thường",
+                    "Lần chạy nền gần nhất: ${ago(lastRun)}\nThời tiết: ${ago(wxAt)}" + if (com.hyperwidget.data.LocationSync.enabled(a)) " · Vị trí: ${ago(fixAt)}" else "",
+                    R.drawable.ic_speed, if (stale) Color(0xFFE5383B) else if (never) Color(0xFFFF8A00) else Color(0xFF1DB876),
+                )
+                if (stale || never) Text(
+                    "Bật “Tự khởi động” và đặt Tiết kiệm pin “Không giới hạn” ở mục Tối ưu cho HyperOS phía trên, rồi bấm Chạy thử.",
+                    color = H.sub, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(start = 56.dp, end = 8.dp, bottom = 6.dp),
+                )
+                RowDivider()
+                ListRow("Chạy thử ngay", "Lấy vị trí và thời tiết mới, vẽ lại mọi widget", R.drawable.ic_refresh, Color(0xFF10AEB8), onClick = {
+                    com.hyperwidget.service.Scheduler.weatherNow(a, force = true)
+                    Thread { Widgets.updateAll(a) }.start()
+                    a.toast("Đang chạy… xem lại sau vài giây")
+                })
+            }
+        }
+        item { SectionTitle("Dữ liệu") }
+        item {
+            HCard(padding = 6.dp) {
+                ListRow("Sao lưu ra tệp", "Ghi chú, việc cần làm, sự kiện, liên hệ, phím tắt, cài đặt (không gồm ảnh)", R.drawable.ic_folder, Color(0xFF3482FF), onClick = {
+                    val c = java.util.Calendar.getInstance()
+                    exportDoc.launch("HyperWidget-%04d-%02d-%02d.json".format(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH)))
+                })
+                RowDivider()
+                ListRow("Khôi phục từ tệp", "Chọn tệp sao lưu HyperWidget (.json)", R.drawable.ic_refresh, Color(0xFF7C5CFF), onClick = {
+                    importDoc.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
+                })
             }
         }
         item { SectionTitle("Widget") }

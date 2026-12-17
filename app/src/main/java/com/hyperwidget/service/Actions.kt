@@ -53,6 +53,11 @@ class ActionReceiver : BroadcastReceiver() {
             "rotate" -> { Toggles.rotate(ctx); Toggles.refresh(ctx) }
             "bright" -> { Toggles.autoBrightness(ctx); Toggles.refresh(ctx) }
             "todo_toggle" -> { Todos.toggle(ctx, arg); Widgets.update(ctx, Kind.TODO) }
+            "todo_done" -> {
+                Todos.complete(ctx, arg)
+                (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(TodoAlarms.notifId(arg))
+                Widgets.update(ctx, Kind.TODO)
+            }
             "photo_next" -> { Photos.step(ctx, widgetId); Widgets.updateId(ctx, widgetId) }
             "stack_next" -> { com.hyperwidget.widget.Stacks.step(ctx, widgetId); Widgets.updateId(ctx, widgetId) }
             "media_prev", "media_toggle", "media_next" -> {

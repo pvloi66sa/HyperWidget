@@ -189,6 +189,7 @@ abstract class BaseWidget : AppWidgetProvider() {
 
     override fun onDeleted(ctx: Context, ids: IntArray) {
         if (kind == Kind.NOTE) ids.forEach { Notes.unbind(ctx, it) }
+        if (kind == Kind.COUNTDOWN) ids.forEach { com.hyperwidget.data.Events.clearWidgetTarget(ctx, it) }
     }
 }
 

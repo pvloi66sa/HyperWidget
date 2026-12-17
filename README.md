@@ -20,9 +20,13 @@ Bộ **35 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 
 Một số điểm đáng chú ý:
 
-- **Lịch vạn niên** (tab *Lịch* trong app): lịch tháng âm dương đánh dấu ngày hoàng đạo; xem từng ngày: tốt/xấu, ngày hoàng đạo/hắc đạo (12 vị thần), trực và việc nên làm/kiêng, tuổi xung, giờ hoàng đạo, tiết khí; đổi ngày âm sang dương (tra ngày giỗ). Các widget lịch âm cũng ghi Hoàng đạo/Hắc đạo.
+- **Lịch vạn niên** (tab *Lịch* trong app): lịch tháng âm dương đánh dấu ngày hoàng đạo; xem từng ngày (kèm dự báo thời tiết nếu trong 7 ngày tới): tốt/xấu, ngày hoàng đạo/hắc đạo (12 vị thần), trực và việc nên làm/kiêng, tuổi xung, giờ hoàng đạo, tiết khí; đổi ngày âm sang dương (tra ngày giỗ). Các widget lịch âm cũng ghi Hoàng đạo/Hắc đạo.
 - **Nhắc nhở thông minh**: Mùng 1 & Rằm (tối hôm trước và sáng hôm đó), sinh nhật/ngày giỗ theo âm lịch và lễ Tết, bản tin thời tiết buổi sáng (nhiệt độ, mưa, không khí, ngày tốt xấu), cảnh báo sắp mưa trong 2 giờ tới. Bật/tắt ở *Thiết lập → Nhắc nhở*.
 - **Thời tiết theo vị trí thật**: khi bật “Theo vị trí hiện tại” và chọn quyền Vị trí *Cho phép mọi lúc*, vị trí tự cập nhật theo chu kỳ đã chọn (30 phút – 4 giờ) và ngay khi bạn di chuyển trên 2 km, kể cả khi không mở app.
+- **Việc cần làm có hạn & nhắc giờ**: chọn nhanh *Tối nay*, *Sáng mai* hoặc ngày giờ bất kỳ; đến giờ có thông báo kèm nút **✓ Xong**; việc quá hạn hiện màu đỏ trên widget.
+- **Đếm ngược riêng từng widget**: chạm vào widget Đếm ngược để chọn Tết, sự kiện của bạn hoặc một ngày lễ cho riêng widget đó.
+- **Hoạt động nền** (Thiết lập): xem lần cuối app chạy nền, cập nhật thời tiết và vị trí; cảnh báo khi HyperOS chặn, có nút *Chạy thử ngay*.
+- **Sao lưu & khôi phục** (Thiết lập → Dữ liệu): lưu ghi chú, việc cần làm, sự kiện, liên hệ, phím tắt và cài đặt ra một tệp .json để chuyển máy (không gồm ảnh).
 - **5 kiểu giao diện**: Kính mờ (màu chữ tự đổi theo độ sáng của hình nền), Sáng, Tối, Tự động, Màu hình nền. Chỉnh được độ đậm của nền và chọn 8 màu nhấn.
 - **Âm lịch Việt Nam** theo thuật toán Hồ Ngọc Đức (múi giờ UTC+7): can chi, tháng đủ/thiếu, tháng nhuận, tiết khí, giờ hoàng đạo, các ngày lễ âm và dương lịch, đếm ngược đến Tết.
 - **Thời tiết** lấy từ Open-Meteo (miễn phí, không cần tài khoản): nhiệt độ hiện tại, theo giờ, 7 ngày, biên độ nhiệt, AQI. Chọn vị trí theo GPS hoặc tìm thành phố bất kỳ.

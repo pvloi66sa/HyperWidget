@@ -37,7 +37,10 @@ class AppSnapshots {
         val ctx = org.robolectric.RuntimeEnvironment.getApplication()
         Notes.create(ctx, "Đi chợ cuối tuần\n• Rau cải, cà chua\n• Thịt bò 500g", 0)
         Notes.create(ctx, "Mật khẩu Wi‑Fi nhà\nhyper2026", 2)
-        Todos.add(ctx, "Nộp báo cáo quý", true); Todos.add(ctx, "Gọi điện cho mẹ"); Todos.add(ctx, "Mua quà sinh nhật")
+        Todos.add(ctx, "Nộp báo cáo quý", true, System.currentTimeMillis() - 3_600_000L)
+        Todos.add(ctx, "Gọi điện cho mẹ", due = Todos.tonight()); Todos.add(ctx, "Mua quà sinh nhật")
+        com.hyperwidget.data.WeatherRepo.save(ctx, com.hyperwidget.data.WeatherRepo.sample())
+        com.hyperwidget.core.Prefs.sp(ctx).edit().putLong("sync_last", System.currentTimeMillis() - 12 * 60_000L).apply()
         Events.save(ctx, Events.create("Sinh nhật mẹ", 12, 3, 1965, true, true, "🎂"))
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         shot(a, "0_widgets")
@@ -45,7 +48,7 @@ class AppSnapshots {
         a.tab.intValue = 2; shot(a, "2_style")
         a.tab.intValue = 3; shot(a, "3_content")
         a.tab.intValue = 4; shot(a, "4_settings")
-        for (s in listOf("weather", "notes", "todos", "events", "shortcuts", "worldclock", "contacts", "photos", "stacks")) {
+        for (s in listOf("weather", "notes", "todos", "events", "shortcuts", "worldclock", "contacts", "photos", "stacks", "countdown:5")) {
             a.sub.value = s; shot(a, "sub_$s")
         }
     }

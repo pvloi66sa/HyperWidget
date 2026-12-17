@@ -148,13 +148,14 @@ class QuickTodoActivity : ComponentActivity() {
             HyperTheme {
                 var text by remember { mutableStateOf("") }
                 var important by remember { mutableStateOf(false) }
+                var due by remember { mutableStateOf(0L) }
                 var added by remember { mutableIntStateOf(0) }
                 val focus = remember { FocusRequester() }
                 LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
                 fun add() {
                     if (text.isBlank()) { finish(); return }
-                    Todos.add(this, text, important)
-                    text = ""; important = false; added++
+                    Todos.add(this, text, important, due)
+                    text = ""; important = false; due = 0L; added++
                     Thread { Widgets.update(applicationContext, Kind.TODO) }.start()
                 }
                 Box(
@@ -165,6 +166,7 @@ class QuickTodoActivity : ComponentActivity() {
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(H.card).clickable(interactionSource = null, indication = null) {}.padding(18.dp),
                     ) {
                         Text(if (added == 0) "Việc cần làm mới" else "Đã thêm $added việc — thêm tiếp?", color = H.sub, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Box(Modifier.padding(top = 8.dp)) { DueChips(due) { due = it } }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextField(
                                 text, { text = it }, Modifier.weight(1f).focusRequester(focus),

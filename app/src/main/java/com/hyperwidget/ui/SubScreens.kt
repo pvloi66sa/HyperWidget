@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -254,13 +255,99 @@ fun NotesScreen(a: MainActivity, v: Int, back: () -> Unit) {
     }
 }
 
+// ------------------------------------------------------------------ countdown target for one widget
+
+@Composable
+fun CountdownPicker(a: MainActivity, v: Int, widgetId: Int, back: () -> Unit) {
+    val today = Holidays.todayEpoch()
+    val current = remember(v) { Events.widgetTarget(a, widgetId) ?: Events.pinned(a) }
+    val events = remember(v) { Events.all(a) }
+    val holidays = remember(v) { Holidays.upcoming(today, 365, majorOnly = true).distinctBy { it.title }.filter { it.title != "Tết Nguyên Đán" } }
+    fun choose(target: String, name: String) {
+        Events.setWidgetTarget(a, widgetId, target)
+        Thread { com.hyperwidget.widget.Widgets.update(a, com.hyperwidget.widget.Kind.COUNTDOWN) }.start()
+        a.toast("Widget sẽ đếm ngược tới $name")
+        back()
+    }
+    @Composable
+    fun mark(on: Boolean) {
+        if (on) Icon(painterResource(R.drawable.ic_circle_check), null, tint = H.accent, modifier = Modifier.size(24.dp))
+        else Icon(painterResource(R.drawable.ic_circle), null, tint = H.line, modifier = Modifier.size(24.dp))
+    }
+    LazyColumn(contentPadding = screenPadding(false)) {
+        item { SubHeader("Đếm ngược cho widget này", back) }
+        item { Text("Mỗi widget Đếm ngược có thể đếm tới một ngày khác nhau.", color = H.sub, fontSize = 12.5.sp, modifier = Modifier.padding(6.dp)) }
+        item { SectionTitle("Của bạn") }
+        item {
+            HCard(padding = 6.dp) {
+                val tet = Holidays.nextTet(today)
+                ListRow("🧧 ${tet.title}", "Còn ${tet.epochDay - today} ngày · tự chuyển sang Tết năm sau", onClick = { choose(Events.TET, tet.title) }) { mark(current == Events.TET) }
+                events.forEach { e ->
+                    RowDivider()
+                    val n = e.next(today)
+                    ListRow("${e.emoji} ${e.title}", describe(e) + (n?.let { " · còn ${it - today} ngày" } ?: " · đã qua"), onClick = { choose(e.id, e.title) }) { mark(current == e.id) }
+                }
+            }
+        }
+        item { SectionTitle("Ngày lễ") }
+        item {
+            HCard(padding = 6.dp) {
+                holidays.forEachIndexed { i, o ->
+                    if (i > 0) RowDivider()
+                    val c = Holidays.calOf(o.epochDay)
+                    ListRow("${o.emoji} ${o.title}", "${Fmt.dm(c)}/${c.get(Calendar.YEAR)} · còn ${o.epochDay - today} ngày", onClick = { choose("holiday:${o.title}", o.title) }) {
+                        mark(current == "holiday:${o.title}")
+                    }
+                }
+            }
+        }
+        item {
+            Box(Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) {
+                Pill("+ Tạo sự kiện mới", H.accent, onClick = { a.sub.value = "events" })
+            }
+        }
+    }
+}
+
 // ------------------------------------------------------------------ to-dos
+
+/** Opens Android's date then time pickers; calls [onPick] with the chosen epoch millis. */
+fun pickDateTime(ctx: android.content.Context, start: Long, onPick: (Long) -> Unit) {
+    val c = Calendar.getInstance().apply { if (start > 0) timeInMillis = start else { add(Calendar.HOUR_OF_DAY, 1); set(Calendar.MINUTE, 0) } }
+    android.app.DatePickerDialog(ctx, { _, y, m, d ->
+        android.app.TimePickerDialog(ctx, { _, h, min ->
+            onPick(Calendar.getInstance().apply { clear(); set(y, m, d, h, min) }.timeInMillis)
+        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), android.text.format.DateFormat.is24HourFormat(ctx)).show()
+    }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+}
+
+@Composable
+fun DueChips(due: Long, onChange: (Long) -> Unit) {
+    val ctx = ctx()
+    val presets = listOf("Không hạn" to 0L, "Tối nay" to Todos.tonight(), "Sáng mai" to Todos.tomorrowMorning())
+    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        presets.forEach { (label, v) ->
+            val on = if (v == 0L) due == 0L else due == v
+            Pill(label, if (on) H.accent else H.sub, onClick = { onChange(v) }, filled = on)
+        }
+        val custom = due != 0L && presets.none { it.second == due }
+        Pill(if (custom) "⏰ " + Todos.dueLabel(ctx, due) else "Chọn giờ…", if (custom) H.accent else H.sub, onClick = { pickDateTime(ctx, due) { onChange(it) } }, filled = custom)
+    }
+}
 
 @Composable
 fun TodosScreen(a: MainActivity, v: Int, back: () -> Unit) {
     val list = remember(v) { Todos.sorted(a) }
     var text by remember { mutableStateOf("") }
-    fun add() { if (text.isNotBlank()) { Todos.add(a, text); text = "" } }
+    var due by remember { mutableStateOf(0L) }
+    var editDue by remember { mutableStateOf<com.hyperwidget.data.Todo?>(null) }
+    fun add() {
+        if (text.isNotBlank()) {
+            Todos.add(a, text, due = due)
+            if (due > 0 && !com.hyperwidget.service.Reminders.canPost(a)) a.toast("Bật thông báo ở Thiết lập → Nhắc nhở để được nhắc đúng giờ")
+            text = ""; due = 0L
+        }
+    }
     LazyColumn(contentPadding = screenPadding(false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { SubHeader("Việc cần làm", back) }
         item {
@@ -276,6 +363,7 @@ fun TodosScreen(a: MainActivity, v: Int, back: () -> Unit) {
                 keyboardActions = KeyboardActions(onDone = { add() }),
             )
         }
+        item { DueChips(due) { due = it } }
         if (list.isEmpty()) item { Empty(R.drawable.ic_checklist, "Không còn việc nào 🎉") }
         items(list, key = { it.id }) { t ->
             Row(
@@ -284,12 +372,23 @@ fun TodosScreen(a: MainActivity, v: Int, back: () -> Unit) {
             ) {
                 Icon(
                     painterResource(if (t.done) R.drawable.ic_circle_check else R.drawable.ic_circle), null,
-                    tint = if (t.done) H.accent else H.sub, modifier = Modifier.size(26.dp).clip(CircleShape).clickable { Todos.toggle(a, t.id) },
+                    tint = if (t.done) H.accent else if (t.overdue()) Color(0xFFE5383B) else H.sub,
+                    modifier = Modifier.size(26.dp).clip(CircleShape).clickable { Todos.toggle(a, t.id) },
                 )
-                Text(
-                    t.text, color = if (t.done) H.sub else H.ink, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                    textDecoration = if (t.done) TextDecoration.LineThrough else null,
-                )
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(t.text, color = if (t.done) H.sub else H.ink, fontSize = 15.sp, textDecoration = if (t.done) TextDecoration.LineThrough else null)
+                    if (t.due > 0 && !t.done) Text(
+                        "⏰ " + Todos.dueLabel(a, t.due), color = if (t.overdue()) Color(0xFFE5383B) else H.accent, fontSize = 12.5.sp,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                if (!t.done) {
+                    Icon(
+                        painterResource(R.drawable.ic_alarm), "Đặt hạn", tint = if (t.due > 0) H.accent else H.line,
+                        modifier = Modifier.size(23.dp).clip(CircleShape).clickable { editDue = t },
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
                 Icon(
                     painterResource(R.drawable.ic_star), "Quan trọng", tint = if (t.important) Color(0xFFF5A300) else H.line,
                     modifier = Modifier.size(24.dp).clip(CircleShape).clickable { Todos.update(a, t.copy(important = !t.important)) },
@@ -304,6 +403,15 @@ fun TodosScreen(a: MainActivity, v: Int, back: () -> Unit) {
             }
         }
     }
+    editDue?.let { t ->
+        AlertDialog(
+            onDismissRequest = { editDue = null },
+            containerColor = H.card,
+            title = { Text("Hạn cho “${t.text}”") },
+            text = { DueChips(t.due) { Todos.update(a, t.copy(due = it)); editDue = null } },
+            confirmButton = { TextButton({ editDue = null }) { Text("Đóng") } },
+        )
+    }
 }
 
 // ------------------------------------------------------------------ events & countdown
@@ -317,7 +425,7 @@ fun EventsScreen(a: MainActivity, v: Int, back: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     LazyColumn(contentPadding = screenPadding(false)) {
         item { SubHeader("Sự kiện & đếm ngược", back) { Pill("+ Thêm", H.accent, onClick = { adding = true }, filled = true) } }
-        item { SectionTitle("Widget Đếm ngược hiển thị") }
+        item { SectionTitle("Mặc định cho widget Đếm ngược (chạm vào từng widget để chọn riêng)") }
         item {
             HCard(padding = 6.dp) {
                 val tet = Holidays.nextTet(today)

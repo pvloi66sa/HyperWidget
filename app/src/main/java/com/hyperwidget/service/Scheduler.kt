@@ -89,6 +89,7 @@ object Scheduler {
         weatherAlarm(ctx)
         com.hyperwidget.data.LocationSync.registerPassive(ctx)
         Reminders.schedule(ctx)
+        TodoAlarms.sync(ctx)
     }
 
     fun weatherNow(ctx: Context, force: Boolean = true) {
