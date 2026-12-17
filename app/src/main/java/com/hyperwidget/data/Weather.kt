@@ -276,7 +276,8 @@ object WeatherRepo {
         val temps = listOf(27.0, 28.0, 29.5, 30.0, 29.0, 27.5, 26.0, 25.0, 24.5, 24.0, 23.5, 23.0)
         val codes = listOf(1, 1, 2, 2, 3, 80, 61, 3, 2, 1, 0, 0)
         val hours = temps.indices.map { Hour(now + it * 3600L, temps[it], codes[it], listOf(0, 0, 10, 20, 40, 70, 60, 30, 10, 0, 0, 0)[it], it < 6) }
-        val day0 = now / 86400 * 86400
+        val off = java.util.TimeZone.getDefault().getOffset(now * 1000) / 1000
+        val day0 = (now + off) / 86400 * 86400 - off
         val days = listOf(
             Day(day0, 80, 31.0, 23.0, 70, day0 + 22800, day0 + 63600, 9.0), Day(day0 + 86400, 2, 30.0, 22.0, 20, 0, 0, 8.0),
             Day(day0 + 172800, 61, 27.0, 22.0, 80, 0, 0, 5.0), Day(day0 + 259200, 95, 26.0, 21.0, 90, 0, 0, 4.0),

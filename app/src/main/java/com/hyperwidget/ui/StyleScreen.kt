@@ -149,7 +149,9 @@ fun StyleScreen(a: MainActivity, v: Int) {
                 val opts = listOf(30, 60, 120, 240)
                 Segmented(listOf("30 phút", "1 giờ", "2 giờ", "4 giờ"), opts.indexOf(s.weatherInterval).coerceAtLeast(0)) { s.weatherInterval = opts[it] }
                 Spacer(Modifier.height(6.dp))
-                SwitchRow("Nền trời động", "Màu nền đổi theo nắng, mưa, ngày đêm", s.skyBackground, R.drawable.ic_sun, Color(0xFF2FA4FF)) { s.skyBackground = it }
+                SwitchRow("Nền trời theo thời tiết", "Bầu trời, mây, sao, bình minh và hoàng hôn vẽ theo thời tiết thật", s.skyBackground, R.drawable.ic_sun, Color(0xFF2FA4FF)) { s.skyBackground = it }
+                RowDivider()
+                SwitchRow("Hiệu ứng động", "Mưa rơi, tuyết bay, sao lấp lánh, mây trôi, chớp giông trên widget", s.weatherFx, R.drawable.ic_drop, Color(0xFF7C5CFF)) { s.weatherFx = it }
             }
         }
         item { SectionTitle("Lịch") }

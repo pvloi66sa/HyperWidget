@@ -40,6 +40,9 @@ class Settings(private val ctx: Context) {
     var weekStartsSunday: Boolean
         get() = sp.getBoolean("week_sun", false)
         set(v) = sp.edit().putBoolean("week_sun", v).apply()
+    var weatherFx: Boolean
+        get() = sp.getBoolean("wx_fx", true)
+        set(v) = sp.edit().putBoolean("wx_fx", v).apply()
     var skyBackground: Boolean
         get() = sp.getBoolean("sky_bg", true)
         set(v) = sp.edit().putBoolean("sky_bg", v).apply()

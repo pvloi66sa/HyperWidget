@@ -20,6 +20,8 @@ Bộ **35 widget** cho điện thoại Xiaomi chạy **HyperOS**, có lịch âm
 
 Một số điểm đáng chú ý:
 
+- **Thời tiết sống động**: nền widget là bầu trời vẽ theo thời tiết và giờ trong ngày (sáng, hoàng hôn vàng cam trong 1 giờ quanh lúc mặt trời mọc/lặn, đêm có sao), mây mềm, sương mù, mưa, tuyết, giông. Trên widget có hiệu ứng động: mưa rơi, tuyết bay, sao lấp lánh, nắng tỏa, mây trôi, chớp giông (tắt ở *Giao diện → Hiệu ứng động* nếu muốn tiết kiệm pin).
+- **Màn hình Thời tiết** (chạm vào widget thời tiết): bầu trời chuyển động toàn màn hình, dự báo theo giờ dạng đường nhiệt độ, 7 ngày với thanh biên độ, cảm giác/độ ẩm/gió/UV/AQI/khả năng mưa, cung mặt trời mọc–lặn.
 - **Lịch vạn niên** (tab *Lịch* trong app): lịch tháng âm dương đánh dấu ngày hoàng đạo; xem từng ngày (kèm dự báo thời tiết nếu trong 7 ngày tới): tốt/xấu, ngày hoàng đạo/hắc đạo (12 vị thần), trực và việc nên làm/kiêng, tuổi xung, giờ hoàng đạo, tiết khí; đổi ngày âm sang dương (tra ngày giỗ). Các widget lịch âm cũng ghi Hoàng đạo/Hắc đạo.
 - **Nhắc nhở thông minh**: Mùng 1 & Rằm (tối hôm trước và sáng hôm đó), sinh nhật/ngày giỗ theo âm lịch và lễ Tết, bản tin thời tiết buổi sáng (nhiệt độ, mưa, không khí, ngày tốt xấu), cảnh báo sắp mưa trong 2 giờ tới. Bật/tắt ở *Thiết lập → Nhắc nhở*.
 - **Thời tiết theo vị trí thật**: khi bật “Theo vị trí hiện tại” và chọn quyền Vị trí *Cho phép mọi lúc*, vị trí tự cập nhật theo chu kỳ đã chọn (30 phút – 4 giờ) và ngay khi bạn di chuyển trên 2 km, kể cả khi không mở app.
@@ -36,6 +38,10 @@ Một số điểm đáng chú ý:
 
 <p>
 <img src="docs/app-0_widgets.webp" width="24%"> <img src="docs/app-1_style.webp" width="24%"> <img src="docs/app-sub_events.webp" width="24%"> <img src="docs/app-3_settings.webp" width="24%">
+</p>
+
+<p>
+<img src="docs/app-sub_weather.webp" width="32%"> <img src="docs/weather-scenes.webp" width="64%">
 </p>
 
 ## Tải và cài APK (không cần Android Studio)

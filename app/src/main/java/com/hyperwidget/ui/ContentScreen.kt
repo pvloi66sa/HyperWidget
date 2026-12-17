@@ -41,7 +41,7 @@ fun ContentScreen(a: MainActivity, v: Int) {
         item { SectionTitle("Thông tin") }
         item {
             HCard(padding = 6.dp) {
-                ListRow("Vị trí thời tiết", place, R.drawable.ic_place, Color(0xFF2FA4FF), Color(0xFF1F6FEB), onClick = { go("weather") })
+                ListRow("Vị trí thời tiết", place, R.drawable.ic_place, Color(0xFF2FA4FF), Color(0xFF1F6FEB), onClick = { go("location") })
                 RowDivider()
                 ListRow("Giờ thế giới", WorldClock.selected(a).joinToString(", ") { it.city }, R.drawable.ic_globe, Color(0xFF10AEB8), Color(0xFF0E8A93), onClick = { go("worldclock") })
                 RowDivider()
@@ -73,7 +73,8 @@ fun ContentScreen(a: MainActivity, v: Int) {
 @Composable
 fun SubScreen(a: MainActivity, route: String, v: Int, back: () -> Unit) {
     when (route) {
-        "weather" -> LocationScreen(a, v, back)
+        "weather" -> WeatherScreen(a, v, back)
+        "location" -> LocationScreen(a, v, back)
         "notes" -> NotesScreen(a, v, back)
         "todos" -> TodosScreen(a, v, back)
         "events" -> EventsScreen(a, v, back)

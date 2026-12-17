@@ -2,6 +2,11 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" style="@style/W.Root">
     <ImageView android:id="@+id/bg" style="@style/W.Bg" android:src="@drawable/sky_clear_day" />
     <ImageView android:id="@+id/stroke" style="@style/W.Stroke" />
+    <ViewFlipper android:id="@+id/fx_fast" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:autoStart="true" android:flipInterval="200" android:visibility="gone" />
+    <ViewFlipper android:id="@+id/fx_soft" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:autoStart="true" android:flipInterval="1500" android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out" android:visibility="gone" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
             <TextView android:id="@+id/place" style="@style/W.Text.Medium" android:layout_width="0dp" android:layout_weight="1" android:textSize="13sp" android:text="Hà Nội" />

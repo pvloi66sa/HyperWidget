@@ -270,6 +270,44 @@ class WidgetSnapshots {
         org.junit.Assert.assertEquals(null, com.hyperwidget.widget.Stacks.smartPick(act, listOf(Kind.LUNAR_MINI), at(3)))
     }
 
+    /** Weather widget under every sky: sunny, golden hour, starry night, clouds, fog, drizzle, rain, storm, snow. */
+    @Test
+    fun weatherScenes() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        val act = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Settings(act).apply { theme = ThemeMode.GLASS; skyBackground = true; weatherFx = true }
+        val d = act.resources.displayMetrics.density
+        val base = com.hyperwidget.data.WeatherRepo.sample()
+        val nowS = System.currentTimeMillis() / 1000
+        data class Case(val label: String, val code: Int, val day: Boolean, val golden: Boolean = false)
+        val cases = listOf(
+            Case("Nắng", 0, true), Case("Hoàng hôn", 1, true, true), Case("Đêm sao", 0, false), Case("Mây rải rác", 2, true),
+            Case("Đêm mây", 2, false), Case("Nhiều mây", 3, true), Case("Sương mù", 45, true), Case("Mưa phùn", 53, true),
+            Case("Mưa", 63, true), Case("Mưa to đêm", 82, false), Case("Giông", 95, false), Case("Tuyết", 73, true),
+        )
+        val k = Kind.WEATHER
+        val w = (k.defW * d).toInt(); val h = (k.defH * d).toInt()
+        val gap = (12 * d).toInt()
+        val sheet = Bitmap.createBitmap(2 * w + 3 * gap, 6 * (h + gap) + gap, Bitmap.Config.ARGB_8888)
+        val c = Canvas(sheet)
+        c.drawColor(0xFF20222A.toInt())
+        val root = FrameLayout(act)
+        act.setContentView(root)
+        cases.forEachIndexed { i, cs ->
+            val today = base.days[0].copy(sunrise = if (cs.golden) nowS - 1200 else nowS - 30000, sunset = if (cs.golden) nowS + 40000 else nowS + 30000)
+            com.hyperwidget.data.WeatherRepo.save(act, base.copy(code = cs.code, isDay = cs.day, place = cs.label, days = listOf(today) + base.days.drop(1), fetched = System.currentTimeMillis()))
+            val host = FrameLayout(act)
+            root.addView(host, ViewGroup.LayoutParams(w, h))
+            val v = k.render(com.hyperwidget.widget.Rc(act, 3, k.defW, k.defH)).apply(act, host)
+            host.addView(v, FrameLayout.LayoutParams(w, h))
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            host.layout(0, 0, w, h)
+            c.save(); c.translate((gap + (i % 2) * (w + gap)).toFloat(), (gap + (i / 2) * (h + gap)).toFloat()); host.draw(c); c.restore()
+            root.removeView(host)
+        }
+        File(out, "weather_scenes.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test
     fun moonPhases() {
         val act = Robolectric.buildActivity(Activity::class.java).setup().get()

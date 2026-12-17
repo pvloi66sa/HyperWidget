@@ -123,6 +123,7 @@ private fun TodayHero(a: MainActivity, v: Int) {
                 Column(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = !busy) {
+                        if (wx != null) { a.sub.value = "weather"; return@clickable }
                         busy = true
                         scope.launch {
                             withContext(Dispatchers.IO) {

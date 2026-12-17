@@ -7,7 +7,10 @@ import com.hyperwidget.core.Gfx
 import com.hyperwidget.core.Pal
 import com.hyperwidget.core.Palette
 import com.hyperwidget.core.Pi
+import com.hyperwidget.core.Phase
 import com.hyperwidget.core.Prefs
+import com.hyperwidget.core.Scene
+import com.hyperwidget.core.Sky
 import com.hyperwidget.data.Wx
 import com.hyperwidget.data.WxCode
 import java.util.Calendar
@@ -26,14 +29,56 @@ object WeatherW {
     private val DB = intArrayOf(R.id.db0, R.id.db1, R.id.db2, R.id.db3, R.id.db4, R.id.db5)
     private val DH = intArrayOf(R.id.dh0, R.id.dh1, R.id.dh2, R.id.dh3, R.id.dh4, R.id.dh5)
 
-    /** Applies sky or theme background and returns the palette to draw with. */
+    /** Applies the painted sky (or theme background) plus animated effects; returns the palette to draw with. */
     private fun backdrop(rv: RemoteViews, r: Rc, w: Wx?): Pal {
+        rv.show(R.id.fx_fast, false)
+        rv.show(R.id.fx_soft, false)
         if (r.s.skyBackground) {
-            rv.sky(WxCode.sky(w?.code ?: 1, w?.isDay ?: true))
+            val code = w?.code ?: 1
+            val phase = Scene.phase(w?.isDay ?: true, w?.today?.sunrise ?: 0, w?.today?.sunset ?: 0)
+            rv.setImageViewBitmap(R.id.bg, Scene.render(r.wDp, r.hDp, code, phase))
+            rv.setInt(R.id.bg, "setColorFilter", 0)
+            rv.setInt(R.id.bg, "setImageAlpha", 255)
+            rv.show(R.id.stroke, false)
+            if (r.s.weatherFx) effects(rv, r, Scene.sky(code), phase)
             return r.pal.onImage()
         }
         rv.bg(r.pal)
         return r.pal
+    }
+
+    private val RAIN = intArrayOf(R.drawable.fx_rain_0, R.drawable.fx_rain_1, R.drawable.fx_rain_2, R.drawable.fx_rain_3)
+    private val DRIZZLE = intArrayOf(R.drawable.fx_drizzle_0, R.drawable.fx_drizzle_1, R.drawable.fx_drizzle_2, R.drawable.fx_drizzle_3)
+    private val HEAVY = intArrayOf(R.drawable.fx_heavy_0, R.drawable.fx_heavy_1, R.drawable.fx_heavy_2, R.drawable.fx_heavy_3)
+    private val SNOW = intArrayOf(R.drawable.fx_snow_0, R.drawable.fx_snow_1, R.drawable.fx_snow_2, R.drawable.fx_snow_3)
+    private val STARS = intArrayOf(R.drawable.fx_stars_0, R.drawable.fx_stars_1, R.drawable.fx_stars_2)
+    private val SUN = intArrayOf(R.drawable.fx_sun_0, R.drawable.fx_sun_1)
+    private val CLOUD = intArrayOf(R.drawable.fx_cloud_0, R.drawable.fx_cloud_1, R.drawable.fx_cloud_2, R.drawable.fx_cloud_1)
+    private val FOG = intArrayOf(R.drawable.fx_fog_0, R.drawable.fx_fog_1)
+    private val STORM = HEAVY + intArrayOf(R.drawable.fx_heavy_0, R.drawable.fx_flash) + HEAVY + HEAVY
+
+    /**
+     * Animated overlay: frames in a ViewFlipper the launcher flips while the widget is on screen.
+     * Falling things flip fast without fades; glows, stars, clouds and fog cross-fade slowly.
+     */
+    private fun effects(rv: RemoteViews, r: Rc, sky: Sky, phase: Phase) {
+        val night = phase == Phase.NIGHT
+        val (fast, frames, ms) = when (sky) {
+            Sky.DRIZZLE -> Triple(true, DRIZZLE, 240)
+            Sky.RAIN -> Triple(true, RAIN, 190)
+            Sky.HEAVY -> Triple(true, HEAVY, 160)
+            Sky.STORM -> Triple(true, STORM, 170)
+            Sky.SNOW -> Triple(true, SNOW, 420)
+            Sky.CLEAR -> if (night) Triple(false, STARS, 1400) else Triple(false, SUN, 1900)
+            Sky.PARTLY -> if (night) Triple(false, STARS, 1400) else Triple(false, CLOUD, 2300)
+            Sky.CLOUDY -> Triple(false, CLOUD, 2300)
+            Sky.FOG -> Triple(false, FOG, 2200)
+        }
+        val id = if (fast) R.id.fx_fast else R.id.fx_soft
+        rv.removeAllViews(id)
+        for (f in frames) rv.addView(id, RemoteViews(r.ctx.packageName, R.layout.w_fx_frame).apply { setImageViewResource(R.id.fx_img, f) })
+        rv.setInt(id, "setFlipInterval", ms)
+        rv.show(id, true)
     }
 
     private fun header(rv: RemoteViews, r: Rc, w: Wx?, p: Pal) {
@@ -67,7 +112,7 @@ object WeatherW {
     }
 
     private fun clicks(rv: RemoteViews, r: Rc) {
-        rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "weather"))
+        rv.setOnClickPendingIntent(android.R.id.background, Pi.app(r.ctx, "weather"))
         rv.setOnClickPendingIntent(R.id.temp, Pi.action(r.ctx, "wx_refresh"))
     }
 
@@ -170,7 +215,7 @@ object WeatherW {
             rv.text(R.id.aq_pm, w.pm25?.let { "PM2.5 · ${it.roundToInt()} µg/m³" } ?: WxCode.aqiAdvice(aqi), p.sub)
         }
         rv.text(R.id.aq_unit, "US AQI", p.sub)
-        rv.setOnClickPendingIntent(android.R.id.background, Pi.launch(r.ctx, "weather"))
+        rv.setOnClickPendingIntent(android.R.id.background, Pi.app(r.ctx, "weather"))
         return rv
     }
 }
