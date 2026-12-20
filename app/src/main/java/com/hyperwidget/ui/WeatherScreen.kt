@@ -130,10 +130,10 @@ fun WeatherScreen(a: MainActivity, v: Int, back: () -> Unit) {
                 }
             }
             if (wx == null) {
-                item { Hero(null, s, busy) }
+                item { Hero(null, s, busy, a) }
                 return@LazyColumn
             }
-            item { Hero(wx, s, busy) }
+            item { Hero(wx, s, busy, a) }
             rainSoonText(a, wx, s)?.let { t -> item { GlassCard { Text(t, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium) } } }
             item { HourlyCard(a, wx, s) }
             item { DailyCard(wx, s) }
@@ -141,7 +141,12 @@ fun WeatherScreen(a: MainActivity, v: Int, back: () -> Unit) {
             item { SunCard(a, wx, s) }
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Dữ liệu: Open-Meteo · cập nhật ${Fmt.time(a, s, wx.fetched)}", color = SOFT, fontSize = 12.sp)
+                    Text("Nguồn: ${wx.source.ifEmpty { "Open-Meteo" }}", color = SOFT, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("Cập nhật ${Fmt.time(a, s, wx.fetched)} (${Fmt.ago(wx.ageMin())}) · Chạm ↻ để tải lại", color = SOFT, fontSize = 12.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Box(Modifier.clip(CircleShape).background(GLASS).clickable { a.sub.value = "location" }.padding(horizontal = 14.dp, vertical = 7.dp)) {
+                        Text("Nguồn dự báo & vị trí", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                    }
                     if (com.hyperwidget.data.Device.installed(a, "com.miui.weather2")) {
                         Spacer(Modifier.height(10.dp))
                         Box(Modifier.clip(CircleShape).background(GLASS).clickable {
@@ -167,7 +172,7 @@ private fun GlassCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Hero(wx: Wx?, s: Settings, busy: Boolean) {
+private fun Hero(wx: Wx?, s: Settings, busy: Boolean, a: MainActivity) {
     Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(wx?.place?.substringBefore(",") ?: "Thời tiết", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Medium)
         Text(if (wx != null) Fmt.temp(s, wx.temp) else "--°", color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.Thin)
@@ -177,6 +182,15 @@ private fun Hero(wx: Wx?, s: Settings, busy: Boolean) {
         )
         wx?.today?.let {
             Text("C:${Fmt.temp(s, it.max)}  T:${Fmt.temp(s, it.min)} · Cảm giác ${Fmt.temp(s, wx.feels)}", color = SOFT, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        val note = when {
+            wx == null -> null
+            wx.ageMin() >= 120 -> "Dữ liệu từ ${Fmt.ago(wx.ageMin())} · bấm ↻ để cập nhật"
+            wx.obs != null -> "Trạm ${wx.obs.station} (${wx.obs.km} km) đo ${Fmt.temp(s, wx.obs.temp)} lúc ${Fmt.time(a, s, wx.obs.time * 1000)}"
+            else -> null
+        }
+        if (note != null) Box(Modifier.padding(top = 10.dp).clip(CircleShape).background(GLASS).padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Text(note, color = Color.White, fontSize = 12.5.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
@@ -224,6 +238,7 @@ private fun HourlyCard(a: MainActivity, w: Wx, s: Settings) {
                             Text(if (h.pop >= 20) "${h.pop}%" else " ", color = Color(0xFF9FD3FF), fontSize = 11.sp)
                             Spacer(Modifier.height(64.dp))
                             Text(Fmt.temp(s, h.temp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text(if (h.rain >= 0.2 && h.code in 51..99) "%.1f mm".format(java.util.Locale.US, h.rain) else " ", color = Color(0xFF9FD3FF), fontSize = 10.5.sp, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -242,7 +257,7 @@ private fun DailyCard(w: Wx, s: Settings) {
             w.days.forEachIndexed { i, d ->
                 val c = Calendar.getInstance().apply { timeInMillis = d.time * 1000 }
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (i == 0) "Hôm nay" else Fmt.weekday(c), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.width(82.dp))
+                    Text(if (Fmt.isToday(d.time * 1000)) "Hôm nay" else Fmt.weekday(c), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.width(82.dp))
                     Image(painterResource(WxCode.icon(d.code, true)), null, Modifier.size(28.dp))
                     Text(if (d.pop >= 20) "${d.pop}%" else "", color = Color(0xFF9FD3FF), fontSize = 12.sp, modifier = Modifier.width(40.dp).padding(start = 4.dp))
                     Text(Fmt.temp(s, d.min), color = SOFT, fontSize = 15.sp, modifier = Modifier.width(38.dp))

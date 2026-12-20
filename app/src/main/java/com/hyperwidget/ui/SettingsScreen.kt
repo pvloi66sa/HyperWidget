@@ -273,7 +273,8 @@ fun SettingsScreen(a: MainActivity, v: Int) {
                     )
                     Text(
                         "${Kind.entries.size} widget thiết kế cho Xiaomi HyperOS.\n" +
-                            "• Thời tiết & không khí: Open-Meteo (miễn phí, không cần tài khoản)\n" +
+                            "• Thời tiết: kết hợp ECMWF, ICON, GFS, UKMO (qua Open-Meteo) và MET Norway, hiệu chỉnh theo trạm đo sân bay (aviationweather.gov)\n" +
+                            "• Không khí: Open-Meteo\n" +
                             "• Âm lịch Việt Nam: thuật toán Hồ Ngọc Đức (múi giờ UTC+7)\n" +
                             "• Không quảng cáo, không thu thập dữ liệu; mọi ghi chú và ảnh chỉ lưu trên máy.",
                         color = H.sub, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 6.dp),

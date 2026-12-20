@@ -49,6 +49,14 @@ class Settings(private val ctx: Context) {
     var calendarLunar: Boolean
         get() = sp.getBoolean("cal_lunar", true)
         set(v) = sp.edit().putBoolean("cal_lunar", v).apply()
+    /** "auto" blends several models, "ecmwf" uses ECMWF alone, "metno" MET Norway alone. */
+    var weatherSource: String
+        get() = sp.getString("wx_src", "auto") ?: "auto"
+        set(v) = sp.edit().putString("wx_src", v).apply()
+    /** Correct the first hours toward the nearest airport station's measurement. */
+    var weatherStation: Boolean
+        get() = sp.getBoolean("wx_station", true)
+        set(v) = sp.edit().putBoolean("wx_station", v).apply()
     var weatherInterval: Int
         get() = sp.getInt("wx_interval", 60)
         set(v) = sp.edit().putInt("wx_interval", v).apply()

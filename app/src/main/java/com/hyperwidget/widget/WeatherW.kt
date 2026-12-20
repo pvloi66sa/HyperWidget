@@ -83,7 +83,10 @@ object WeatherW {
 
     private fun header(rv: RemoteViews, r: Rc, w: Wx?, p: Pal) {
         val gps = Prefs.sp(r.ctx).getBoolean("gps", false)
-        rv.text(R.id.place, w?.place?.substringBefore(",") ?: "Thời tiết", p.ink)
+        val age = w?.ageMin() ?: 0
+        val place = w?.place?.substringBefore(",") ?: "Thời tiết"
+        // an old download is labelled, so it is never mistaken for a fresh forecast
+        rv.text(R.id.place, if (age >= 120) "$place · ${Fmt.ago(age)}" else place, p.ink)
         rv.tint(p.ink, R.id.nav)
         rv.show(R.id.nav, gps)
         if (w == null) {
@@ -185,12 +188,12 @@ object WeatherW {
             rv.show(DR[i], d != null && i < maxRows)
             if (d == null) continue
             val c = Calendar.getInstance().apply { timeInMillis = d.time * 1000 }
-            rv.text(DN[i], if (i == 0) "Hôm nay" else Fmt.weekday(c).replace("Thứ ", "Th "), p.ink)
+            rv.text(DN[i], if (Fmt.isToday(d.time * 1000)) "Hôm nay" else Fmt.weekday(c).replace("Thứ ", "Th "), p.ink)
             rv.setImageViewResource(DI[i], WxCode.icon(d.code, true))
             rv.text(DP[i], if (d.pop >= 20) "${d.pop}%" else "", 0xFF9FD3FF.toInt())
             rv.text(DL[i], Fmt.temp(r.s, d.min), p.sub)
             rv.text(DH[i], Fmt.temp(r.s, d.max), p.ink)
-            rv.img(DB[i], Gfx.range(r.ctx, barW, 5f, wMin, wMax, d.min, d.max, p.faint, if (i == 0) w?.temp else null, p.ink))
+            rv.img(DB[i], Gfx.range(r.ctx, barW, 5f, wMin, wMax, d.min, d.max, p.faint, if (Fmt.isToday(d.time * 1000)) w?.temp else null, p.ink))
         }
         clicks(rv, r)
         return rv

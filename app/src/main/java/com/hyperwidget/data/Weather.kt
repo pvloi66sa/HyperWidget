@@ -10,7 +10,10 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 
-data class Hour(val time: Long, val temp: Double, val code: Int, val pop: Int, val day: Boolean)
+data class Hour(
+    val time: Long, val temp: Double, val code: Int, val pop: Int, val day: Boolean,
+    val feels: Double = temp, val hum: Int = -1, val wind: Double = -1.0, val rain: Double = 0.0,
+)
 data class Day(val time: Long, val code: Int, val max: Double, val min: Double, val pop: Int, val sunrise: Long, val sunset: Long, val uv: Double)
 
 data class Wx(
@@ -28,17 +31,56 @@ data class Wx(
     val aqi: Int?,
     val pm25: Double?,
     val pm10: Double?,
+    /** How the forecast was made, e.g. "5 mô hình" or "ECMWF". */
+    val source: String = "",
+    /** Latest measurement from a nearby weather station, if one was used. */
+    val obs: Obs? = null,
 ) {
     val today: Day? get() = days.firstOrNull()
 
-    /** Hourly entries from the current hour onwards. */
-    fun upcoming(now: Long = System.currentTimeMillis()): List<Hour> = hours.filter { it.time * 1000 >= now - 3_600_000 }
+    /** Minutes since the data was downloaded. */
+    fun ageMin(now: Long = System.currentTimeMillis()): Long = (now - fetched) / 60_000
+
+    /** Hourly entries from the current hour onwards; the current hour shows the current conditions. */
+    fun upcoming(now: Long = System.currentTimeMillis()): List<Hour> {
+        val list = hours.filter { (it.time + 3600) * 1000 > now }
+        val first = list.firstOrNull() ?: return list
+        if (first.time * 1000 > now || now - fetched > 3 * 3_600_000L) return list
+        return listOf(first.copy(temp = temp, code = code, day = isDay)) + list.drop(1)
+    }
+
+    /**
+     * The forecast as it applies right now. "Current" values were true when downloaded; when the
+     * download is older than half an hour they are taken from the hourly forecast for this moment
+     * instead, and days and hours that are already over are dropped, so a missed refresh never
+     * shows yesterday as "today" or a morning temperature in the evening.
+     */
+    fun live(now: Long = System.currentTimeMillis()): Wx {
+        val ds = days.filter { (it.time + 86_400) * 1000 > now }
+        if (now - fetched < 30 * 60_000L) return if (ds.size == days.size) this else copy(days = ds)
+        val i = hours.indexOfLast { it.time * 1000 <= now }
+        if (i < 0 || now - hours[i].time * 1000 > 3 * 3_600_000L) return copy(days = ds)
+        val a = hours[i]
+        val b = hours.getOrNull(i + 1)
+        val k = if (b == null) 0.0 else ((now / 1000.0 - a.time) / (b.time - a.time)).coerceIn(0.0, 1.0)
+        fun mix(x: Double, y: Double?) = if (y == null) x else x + (y - x) * k
+        val near = if (b != null && k > 0.5) b else a
+        val d = ds.firstOrNull()
+        val day = if (d != null && d.sunrise > 0 && d.sunset > 0) now / 1000 in d.sunrise until d.sunset else near.day
+        return copy(
+            temp = mix(a.temp, b?.temp), feels = mix(a.feels, b?.feels), code = near.code, isDay = day,
+            humidity = if (near.hum >= 0) near.hum else humidity, wind = if (near.wind >= 0) near.wind else wind,
+            days = ds, obs = null,
+        )
+    }
 
     fun toJson(): String = JSONObject().apply {
         put("place", place); put("fetched", fetched); put("temp", temp); put("feels", feels); put("code", code)
         put("isDay", isDay); put("hum", humidity); put("wind", wind); put("windDir", windDir)
         put("aqi", aqi ?: -1); put("pm25", pm25 ?: -1.0); put("pm10", pm10 ?: -1.0)
-        put("hours", JSONArray().apply { hours.forEach { put(JSONArray(listOf(it.time, it.temp, it.code, it.pop, if (it.day) 1 else 0))) } })
+        put("src", source)
+        obs?.let { o -> put("obs", JSONObject().put("st", o.station).put("km", o.km).put("t", o.time).put("temp", o.temp).put("code", o.code ?: -1)) }
+        put("hours", JSONArray().apply { hours.forEach { put(JSONArray(listOf(it.time, it.temp, it.code, it.pop, if (it.day) 1 else 0, it.feels, it.hum, it.wind, it.rain))) } })
         put("days", JSONArray().apply { days.forEach { put(JSONArray(listOf(it.time, it.code, it.max, it.min, it.pop, it.sunrise, it.sunset, it.uv))) } })
     }.toString()
 
@@ -50,9 +92,18 @@ data class Wx(
             Wx(
                 j.getString("place"), j.getLong("fetched"), j.getDouble("temp"), j.getDouble("feels"), j.getInt("code"),
                 j.getBoolean("isDay"), j.getInt("hum"), j.getDouble("wind"), j.getInt("windDir"),
-                (0 until hs.length()).map { i -> hs.getJSONArray(i).let { Hour(it.getLong(0), it.getDouble(1), it.getInt(2), it.getInt(3), it.getInt(4) == 1) } },
+                (0 until hs.length()).map { i ->
+                    hs.getJSONArray(i).let {
+                        Hour(
+                            it.getLong(0), it.getDouble(1), it.getInt(2), it.getInt(3), it.getInt(4) == 1,
+                            it.optDouble(5, it.getDouble(1)), it.optInt(6, -1), it.optDouble(7, -1.0), it.optDouble(8, 0.0),
+                        )
+                    }
+                },
                 (0 until ds.length()).map { i -> ds.getJSONArray(i).let { Day(it.getLong(0), it.getInt(1), it.getDouble(2), it.getDouble(3), it.getInt(4), it.getLong(5), it.getLong(6), it.getDouble(7)) } },
                 j.getInt("aqi").takeIf { it >= 0 }, j.getDouble("pm25").takeIf { it >= 0 }, j.getDouble("pm10").takeIf { it >= 0 },
+                j.optString("src", ""),
+                j.optJSONObject("obs")?.let { o -> Obs(o.getString("st"), o.getInt("km"), o.getLong("t"), o.getDouble("temp"), o.optInt("code", -1).takeIf { it >= 0 }) },
             )
         } catch (e: Exception) {
             null
@@ -61,6 +112,9 @@ data class Wx(
 }
 
 data class Place(val name: String, val lat: Double, val lon: Double, val detail: String = "")
+
+/** A weather station reading: [time] in epoch seconds, [code] a WMO weather code when the report names one. */
+data class Obs(val station: String, val km: Int, val time: Long, val temp: Double, val code: Int?)
 
 /** WMO weather code → Vietnamese text, icon and sky. */
 object WxCode {
@@ -153,7 +207,11 @@ object WeatherRepo {
 
     private const val KEY = "wx_cache"
 
-    fun cached(ctx: Context): Wx? = Prefs.sp(ctx).getString(KEY, null)?.let { Wx.fromJson(it) }
+    /** The saved forecast exactly as downloaded. */
+    fun stored(ctx: Context): Wx? = Prefs.sp(ctx).getString(KEY, null)?.let { Wx.fromJson(it) }
+
+    /** The saved forecast brought up to the present moment (see [Wx.live]). */
+    fun cached(ctx: Context): Wx? = stored(ctx)?.live()
 
     fun save(ctx: Context, wx: Wx) = Prefs.sp(ctx).edit().putString(KEY, wx.toJson()).apply()
 
@@ -174,24 +232,13 @@ object WeatherRepo {
     }
 
     fun isStale(ctx: Context, minutes: Int): Boolean {
-        val w = cached(ctx) ?: return true
+        val w = stored(ctx) ?: return true
         return System.currentTimeMillis() - w.fetched > minutes * 60_000L
     }
 
-    private fun get(url: String): String {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 12000
-        conn.readTimeout = 12000
-        conn.setRequestProperty("User-Agent", "HyperWidget/2 (Android)")
-        try {
-            if (conn.responseCode !in 200..299) throw IllegalStateException("HTTP ${conn.responseCode}")
-            return conn.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            conn.disconnect()
-        }
-    }
+    private const val UA = "HyperWidget/2 (Android)"
 
-    private fun f(x: Double) = String.format(Locale.US, "%.4f", x)
+    private fun get(url: String): String = get(url, UA)
 
     fun parseForecast(text: String, place: String, aqiText: String?): Wx {
         val j = JSONObject(text)
@@ -230,29 +277,89 @@ object WeatherRepo {
         )
     }
 
-    /** Fetch forecast + air quality and cache it. Returns the new data or null on failure. */
-    fun refresh(ctx: Context): Wx? = try {
+    private class Fail(val code: Int) : Exception("HTTP $code")
+
+    private fun get(url: String, ua: String): String {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 12000
+        conn.readTimeout = 15000
+        conn.setRequestProperty("User-Agent", ua)
+        try {
+            if (conn.responseCode !in 200..299) throw Fail(conn.responseCode)
+            return conn.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private const val UA_MET = "HyperWidget/2.8 github.com/pvloi66sa/HyperWidget"
+
+    /** Runs [block] on its own thread; the result is read with [Task.get]. */
+    private class Task<T>(block: () -> T) {
+        @Volatile private var value: Result<T>? = null
+        private val th = Thread { value = runCatching(block) }.apply { start() }
+        fun get(): Result<T> { th.join(40_000); return value ?: Result.failure(IllegalStateException("timeout")) }
+    }
+
+    /**
+     * Downloads the forecast from every source at once and merges them:
+     * Open-Meteo (several models in one request), MET Norway, air quality, and the nearest
+     * airport station. Any source may fail; one forecast source is enough. When Open-Meteo
+     * refuses with "too many requests" (shared mobile IPs hit its free limit) it is rested for an hour.
+     */
+    fun refresh(ctx: Context): Wx? {
+        val sp = Prefs.sp(ctx)
+        val s = com.hyperwidget.core.Settings(ctx)
         val p = place(ctx)
-        val base = "latitude=${f(p.lat)}&longitude=${f(p.lon)}&timezone=auto&timeformat=unixtime"
-        val fc = get(
-            "https://api.open-meteo.com/v1/forecast?$base" +
-                "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m" +
-                "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
-                "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max" +
-                "&forecast_days=7&forecast_hours=30",
-        )
-        val aq = try {
-            get("https://air-quality-api.open-meteo.com/v1/air-quality?$base&current=us_aqi,pm2_5,pm10")
+        val now = System.currentTimeMillis()
+        val src = s.weatherSource
+        val omRested = now < sp.getLong("om_rest", 0)
+        val useOm = src != "metno" && !omRested
+        val useMet = src != "ecmwf" || omRested
+        val near = if (s.weatherStation) Stations.near(p.lat, p.lon) else emptyList()
+        val om = if (useOm) Task {
+            val models = if (src == "ecmwf") listOf("ecmwf_ifs025") else OpenMeteo.MODELS.keys
+            try {
+                OpenMeteo.parse(get(OpenMeteo.url(p.lat, p.lon, models), UA))
+            } catch (e: Fail) {
+                if (e.code == 400) OpenMeteo.parse(get(OpenMeteo.url(p.lat, p.lon, null), UA)) else throw e
+            }
+        } else null
+        val met = if (useMet) Task { MetNo.parse(get(MetNo.url(p.lat, p.lon), UA_MET)) } else null
+        val aq = Task { get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${f4(p.lat)}&longitude=${f4(p.lon)}&current=us_aqi,pm2_5,pm10", UA) }
+        val station = if (near.isNotEmpty()) Task { Stations.parse(get(Stations.url(near.take(3).map { it.first.id }), UA), near, now) } else null
+
+        val members = ArrayList<Member>()
+        val errors = ArrayList<String>()
+        if (omRested && src != "metno") errors += "Open-Meteo đang quá tải, tạm dùng MET Norway"
+        om?.get()?.onSuccess { members += it }?.onFailure {
+            if ((it as? Fail)?.code == 429) sp.edit().putLong("om_rest", now + 3_600_000).apply()
+            errors += "Open-Meteo: " + (if ((it as? Fail)?.code == 429) "quá tải (429)" else it.javaClass.simpleName)
+        }
+        met?.get()?.onSuccess { members += it }?.onFailure { errors += "MET Norway: " + it.javaClass.simpleName }
+        // ECMWF-only or MET-only mode falls back to the other source rather than showing nothing
+        if (members.isEmpty() && src == "ecmwf") runCatching { MetNo.parse(get(MetNo.url(p.lat, p.lon), UA_MET)) }.onSuccess { members += it }
+        if (members.isEmpty() && src == "metno" && !omRested) runCatching { OpenMeteo.parse(get(OpenMeteo.url(p.lat, p.lon, null), UA)) }.onSuccess { members += it }
+        if (members.isEmpty()) {
+            sp.edit().putString("wx_err", errors.joinToString("; ").ifEmpty { "Không tải được dự báo" }).apply()
+            return null
+        }
+        val air = aq.get().getOrNull()?.let { t ->
+            runCatching {
+                val a = JSONObject(t).getJSONObject("current")
+                Triple(a.optInt("us_aqi", -1).takeIf { it >= 0 }, a.optDouble("pm2_5", -1.0).takeIf { it >= 0 }, a.optDouble("pm10", -1.0).takeIf { it >= 0 })
+            }.getOrNull()
+        } ?: stored(ctx)?.takeIf { now - it.fetched < 6 * 3_600_000L }?.let { Triple(it.aqi, it.pm25, it.pm10) } ?: Triple(null, null, null)
+        val st = station?.get()?.getOrNull()
+        return try {
+            val wx = Blend.build(p.name, p.lat, p.lon, members, now, st?.second, st?.first?.elev ?: Double.NaN, air)
+            save(ctx, wx)
+            sp.edit().putLong("wx_ok", now).putString("wx_err", errors.joinToString("; ")).apply()
+            wx
         } catch (e: Exception) {
+            sp.edit().putString("wx_err", e.javaClass.simpleName + ": " + e.message).apply()
             null
         }
-        val wx = parseForecast(fc, p.name, aq)
-        save(ctx, wx)
-        Prefs.sp(ctx).edit().putLong("wx_ok", System.currentTimeMillis()).apply()
-        wx
-    } catch (e: Exception) {
-        Prefs.sp(ctx).edit().putString("wx_err", e.javaClass.simpleName + ": " + e.message).apply()
-        null
     }
 
     /** City search (Open-Meteo geocoding, Vietnamese names). */
@@ -275,7 +382,9 @@ object WeatherRepo {
         val now = System.currentTimeMillis() / 1000 / 3600 * 3600
         val temps = listOf(27.0, 28.0, 29.5, 30.0, 29.0, 27.5, 26.0, 25.0, 24.5, 24.0, 23.5, 23.0)
         val codes = listOf(1, 1, 2, 2, 3, 80, 61, 3, 2, 1, 0, 0)
-        val hours = temps.indices.map { Hour(now + it * 3600L, temps[it], codes[it], listOf(0, 0, 10, 20, 40, 70, 60, 30, 10, 0, 0, 0)[it], it < 6) }
+        val hours = temps.indices.map {
+            Hour(now + it * 3600L, temps[it], codes[it], listOf(0, 0, 10, 20, 40, 70, 60, 30, 10, 0, 0, 0)[it], it < 6, rain = listOf(0.0, 0.0, 0.0, 0.0, 0.0, 1.8, 0.6)[it.coerceAtMost(6)])
+        }
         val off = java.util.TimeZone.getDefault().getOffset(now * 1000) / 1000
         val day0 = (now + off) / 86400 * 86400 - off
         val days = listOf(
@@ -284,6 +393,9 @@ object WeatherRepo {
             Day(day0 + 345600, 3, 28.0, 21.0, 30, 0, 0, 7.0), Day(day0 + 432000, 1, 30.0, 22.0, 10, 0, 0, 9.0),
             Day(day0 + 518400, 0, 32.0, 24.0, 0, 0, 0, 10.0),
         )
-        return Wx("Hà Nội", System.currentTimeMillis(), 28.0, 31.0, 1, true, 72, 9.0, 120, hours, days, 68, 21.4, 35.0)
+        return Wx(
+            "Hà Nội", System.currentTimeMillis(), 28.0, 31.0, 1, true, 72, 9.0, 120, hours, days, 68, 21.4, 35.0,
+            "ECMWF · ICON · GFS · UKMO · MET Norway", Obs("Nội Bài", 22, now - 1200, 28.0, 1),
+        )
     }
 }

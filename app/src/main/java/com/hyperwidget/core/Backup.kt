@@ -11,7 +11,7 @@ import org.json.JSONObject
 object Backup {
     private val FILES = listOf(Prefs.FILE, "data")
     private val SKIP = Regex(
-        "^(wx_cache|wx_ok|wx_err|wp_light|last_day|last_night|live|torch_on|sync_last|gtime|glat|glon|gname|rain_alert|" +
+        "^(wx_cache|wx_ok|wx_err|om_rest|wp_light|last_day|last_night|live|torch_on|sync_last|gtime|glat|glon|gname|rain_alert|" +
             "todo_alarm_ids|photos_changed|welcome_done|nb_\\d+|ph_\\d+|stk_\\d+|cd_w_\\d+)$",
     )
 

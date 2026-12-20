@@ -144,6 +144,15 @@ fun LocationScreen(a: MainActivity, v: Int, back: () -> Unit) {
                     if (wx != null) "Thời tiết cập nhật ${ago(wx.fetched)} (${Fmt.time(a, st, wx.fetched)}) · ${Fmt.temp(st, wx.temp)}" else "Chưa có dữ liệu thời tiết",
                     color = H.sub, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp),
                 )
+                wx?.let { w ->
+                    if (w.source.isNotEmpty()) Text("Nguồn: ${w.source}", color = H.sub, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                    WeatherRepo.stored(a)?.obs?.let { o ->
+                        Text("Trạm ${o.station} (${o.km} km) đo ${Fmt.temp(st, o.temp)} lúc ${Fmt.time(a, st, o.time * 1000)}", color = H.sub, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                    }
+                }
+                sp.getString("wx_err", null)?.takeIf { it.isNotBlank() }?.let { err ->
+                    Text("Lần tải gần nhất: $err", color = Color(0xFFE5484D), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                }
                 Text(
                     "Tự cập nhật mỗi " + (if (interval >= 60) "${interval / 60} giờ" else "$interval phút") + " (đổi ở tab Giao diện → Thời tiết)",
                     color = H.sub, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp),
@@ -179,6 +188,34 @@ fun LocationScreen(a: MainActivity, v: Int, back: () -> Unit) {
                         }, filled = true)
                     }
                 }
+            }
+        }
+        item { SectionTitle("Nguồn dự báo") }
+        item {
+            val st = com.hyperwidget.core.Settings(a)
+            val src = remember(v) { st.weatherSource }
+            HCard(padding = 6.dp) {
+                Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
+                    Text(
+                        when (src) {
+                            "ecmwf" -> "Chỉ dùng mô hình châu Âu ECMWF. Nếu không tải được sẽ dùng MET Norway."
+                            "metno" -> "Chỉ dùng Viện Khí tượng Na Uy (dựa trên ECMWF, không giới hạn lượt tải)."
+                            else -> "Kết hợp 5 mô hình (ECMWF, ICON, GFS, UKMO, MET Norway): lấy giá trị giữa của các mô hình và chỉ báo mưa khi đa số cùng dự báo mưa. Chính xác và ổn định hơn một nguồn."
+                        },
+                        color = H.sub, fontSize = 12.5.sp, lineHeight = 17.sp,
+                    )
+                    Row(Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("auto" to "Kết hợp (khuyên dùng)", "ecmwf" to "ECMWF", "metno" to "MET Norway").forEach { (k, label) ->
+                            Pill(label, if (src == k) H.accent else H.sub, onClick = { st.weatherSource = k; refresh(gps) }, filled = src == k)
+                        }
+                    }
+                }
+                RowDivider()
+                SwitchRow(
+                    "Hiệu chỉnh theo trạm đo",
+                    "Dùng nhiệt độ và thời tiết đo thực tế tại sân bay gần nhất (trong 60 km) cho hiện tại và vài giờ tới",
+                    st.weatherStation, R.drawable.ic_place, Color(0xFF1DB876),
+                ) { st.weatherStation = it; refresh(gps) }
             }
         }
         item { SectionTitle("Tìm thành phố") }

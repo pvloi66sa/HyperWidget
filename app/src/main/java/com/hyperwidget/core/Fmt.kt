@@ -83,6 +83,21 @@ object Fmt {
         else -> "Còn $n ngày"
     }
 
+    /** Whether [millis] falls on today's date on this phone. */
+    fun isToday(millis: Long, now: Long = System.currentTimeMillis()): Boolean {
+        val a = Calendar.getInstance().apply { timeInMillis = millis }
+        val b = Calendar.getInstance().apply { timeInMillis = now }
+        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
+    }
+
+    /** "5 phút trước", "3 giờ trước", "2 ngày trước". */
+    fun ago(minutes: Long): String = when {
+        minutes < 1 -> "vừa xong"
+        minutes < 60 -> "$minutes phút trước"
+        minutes < 48 * 60 -> "${minutes / 60} giờ trước"
+        else -> "${minutes / 1440} ngày trước"
+    }
+
     fun windDir(deg: Int): String {
         val dirs = arrayOf("Bắc", "Đông Bắc", "Đông", "Đông Nam", "Nam", "Tây Nam", "Tây", "Tây Bắc")
         return dirs[((deg % 360 + 22) / 45) % 8]
