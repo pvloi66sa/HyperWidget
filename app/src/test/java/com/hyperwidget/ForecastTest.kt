@@ -220,4 +220,39 @@ class ForecastTest {
         assertEquals(start, live.days.first().time) // yesterday is gone
         assertEquals(w, w.live(fetched + 5 * 60_000).copy(days = w.days)) // fresh data untouched
     }
+
+    /** A real answer for the five models the app asks for (Hà Nội, 21 Dec 2026). */
+    @Test
+    fun realOpenMeteoModels() {
+        val text = res("openmeteo_hanoi_models.json")
+        val ms = OpenMeteo.parse(text)
+        assertEquals(listOf("Open-Meteo", "ECMWF", "ICON", "GFS", "UKMO"), ms.map { it.name })
+        assertEquals(listOf(true, false, false, false, false), ms.map { it.lead })
+        // ICON and UKMO stop sooner: their empty hours are left out, not read as 0 °C
+        assertTrue(ms.all { m -> m.pts.values.all { !it.temp.isNaN() && it.temp > -5 } })
+        assertTrue(ms.first { it.name == "UKMO" }.pts.size < ms.first { it.name == "ECMWF" }.pts.size)
+        assertTrue(ms.all { it.sun.isNotEmpty() })
+        // only best_match and GFS publish a UV index here
+        assertEquals(listOf("Open-Meteo", "GFS"), ms.filter { it.uv.isNotEmpty() }.map { it.name })
+        val start = ms[0].pts.keys.min()
+        val w = Blend.build("Hà Nội", hanoi.first, hanoi.second, ms, (start + 9 * 3600) * 1000)
+        assertEquals(7, w.days.size)
+        assertEquals("Open-Meteo · ECMWF · ICON · GFS · UKMO", w.source)
+        assertTrue(w.days.all { it.sunrise > it.time && it.sunset > it.sunrise && it.uv > 0 })
+        // the temperature is best_match's own
+        val best = JSONObject(text).getJSONObject("hourly")
+        val i = (0 until best.getJSONArray("time").length()).first { best.getJSONArray("time").getLong(it) == start + 9 * 3600 }
+        assertEquals(best.getJSONArray("temperature_2m_best_match").getDouble(i), w.temp, 0.01)
+    }
+
+    @Test
+    fun leadGivesTemperatureOthersVoteOnRain() {
+        val lead = member("L", List(6) { 0.0 }, temp = 20.0).let { Member("L", it.pts, utcOffset = 25200, lead = true) }
+        val wet = listOf(member("A", List(6) { 1.0 }, temp = 25.0), member("B", List(6) { 1.2 }, temp = 26.0), member("C", List(6) { 0.0 }, temp = 24.0))
+        val w = Blend.build("Huế", 16.46, 107.59, listOf(lead) + wet, t0 * 1000)
+        assertEquals(20.0, w.temp, 0.01)
+        assertEquals(61, w.code) // two of three voters see rain; the lead's dry hour does not count
+        // with no voters the lead decides everything
+        assertTrue(Blend.build("Huế", 16.46, 107.59, listOf(lead), t0 * 1000).code in 0..3)
+    }
 }

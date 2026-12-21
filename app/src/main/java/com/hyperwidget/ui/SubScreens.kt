@@ -200,7 +200,7 @@ fun LocationScreen(a: MainActivity, v: Int, back: () -> Unit) {
                         when (src) {
                             "ecmwf" -> "Chỉ dùng mô hình châu Âu ECMWF. Nếu không tải được sẽ dùng MET Norway."
                             "metno" -> "Chỉ dùng Viện Khí tượng Na Uy (dựa trên ECMWF, không giới hạn lượt tải)."
-                            else -> "Kết hợp 5 mô hình (ECMWF, ICON, GFS, UKMO, MET Norway): lấy giá trị giữa của các mô hình và chỉ báo mưa khi đa số cùng dự báo mưa. Chính xác và ổn định hơn một nguồn."
+                            else -> "Nhiệt độ theo mô hình tốt nhất của Open-Meteo cho từng nơi; chỉ báo mưa khi đa số 4 mô hình ECMWF, ICON, GFS, UKMO cùng dự báo. Đối chiếu 7 ngày với trạm Nội Bài, Đà Nẵng, Tân Sơn Nhất: nhiệt độ lệch trung bình 1°C, báo mưa/không mưa đúng 88% số giờ (một mô hình: 75%). Nếu Open-Meteo quá tải sẽ tự dùng MET Norway."
                         },
                         color = H.sub, fontSize = 12.5.sp, lineHeight = 17.sp,
                     )

@@ -315,7 +315,8 @@ object WeatherRepo {
         val src = s.weatherSource
         val omRested = now < sp.getLong("om_rest", 0)
         val useOm = src != "metno" && !omRested
-        val useMet = src != "ecmwf" || omRested
+        // MET Norway is the backup for Open-Meteo (and the only source in its own mode)
+        val useMet = src == "metno" || omRested
         val near = if (s.weatherStation) Stations.near(p.lat, p.lon) else emptyList()
         val om = if (useOm) Task {
             val models = if (src == "ecmwf") listOf("ecmwf_ifs025") else OpenMeteo.MODELS.keys
@@ -337,8 +338,12 @@ object WeatherRepo {
             errors += "Open-Meteo: " + (if ((it as? Fail)?.code == 429) "quá tải (429)" else it.javaClass.simpleName)
         }
         met?.get()?.onSuccess { members += it }?.onFailure { errors += "MET Norway: " + it.javaClass.simpleName }
-        // ECMWF-only or MET-only mode falls back to the other source rather than showing nothing
-        if (members.isEmpty() && src == "ecmwf") runCatching { MetNo.parse(get(MetNo.url(p.lat, p.lon), UA_MET)) }.onSuccess { members += it }
+        // every mode falls back to the other source rather than showing nothing
+        if (members.isEmpty() && src != "metno" && !omRested) {
+            runCatching { MetNo.parse(get(MetNo.url(p.lat, p.lon), UA_MET)) }
+                .onSuccess { members += it; errors += "đang dùng MET Norway" }
+                .onFailure { errors += "MET Norway: " + it.javaClass.simpleName }
+        }
         if (members.isEmpty() && src == "metno" && !omRested) runCatching { OpenMeteo.parse(get(OpenMeteo.url(p.lat, p.lon, null), UA)) }.onSuccess { members += it }
         if (members.isEmpty()) {
             sp.edit().putString("wx_err", errors.joinToString("; ").ifEmpty { "Không tải được dự báo" }).apply()
@@ -395,7 +400,7 @@ object WeatherRepo {
         )
         return Wx(
             "Hà Nội", System.currentTimeMillis(), 28.0, 31.0, 1, true, 72, 9.0, 120, hours, days, 68, 21.4, 35.0,
-            "ECMWF · ICON · GFS · UKMO · MET Norway", Obs("Nội Bài", 22, now - 1200, 28.0, 1),
+            "Open-Meteo · ECMWF · ICON · GFS · UKMO", Obs("Nội Bài", 22, now - 1200, 28.0, 1),
         )
     }
 }

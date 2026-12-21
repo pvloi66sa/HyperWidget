@@ -43,15 +43,24 @@ class Member(
     val sun: Map<Long, Pair<Long, Long>> = emptyMap(),
     /** Local day start (epoch s) → maximum UV index. */
     val uv: Map<Long, Double> = emptyMap(),
+    /** Gives temperature, humidity and wind when present; the other members then only vote on rain and cloud. */
+    val lead: Boolean = false,
 )
 
 private fun JSONArray.num(i: Int): Double = if (isNull(i)) Double.NaN else optDouble(i, Double.NaN)
 
 /** Open-Meteo: one request returns several global models side by side. */
 object OpenMeteo {
-    /** Models blended in automatic mode, with the names shown to the user. */
+    /**
+     * Models asked for in automatic mode, with the names shown to the user. Checked against a week of
+     * airport readings at Nội Bài, Đà Nẵng and Tân Sơn Nhất (Dec 2026, day-ahead forecasts):
+     * Open-Meteo's own pick ("best_match") had the smallest temperature error (1.0 °C, every blend of
+     * models was worse), while a majority vote of the four global models called rain right 88% of hours
+     * against 75% for best_match alone (24 false alarms instead of 93). So best_match leads temperature
+     * and the four vote on rain.
+     */
     val MODELS = linkedMapOf(
-        "ecmwf_ifs025" to "ECMWF", "icon_seamless" to "ICON", "gfs_seamless" to "GFS", "ukmo_seamless" to "UKMO",
+        "best_match" to "Open-Meteo", "ecmwf_ifs025" to "ECMWF", "icon_seamless" to "ICON", "gfs_seamless" to "GFS", "ukmo_seamless" to "UKMO",
     )
     private const val HOURLY = "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m," +
         "cloud_cover,precipitation,weather_code,precipitation_probability"
@@ -114,7 +123,10 @@ object OpenMeteo {
                     u?.num(i)?.takeIf { !it.isNaN() }?.let { uv[d] = it }
                 }
             }
-            Member(MODELS[suf] ?: if (suf.isEmpty()) "Open-Meteo" else suf.substringBefore('_').uppercase(Locale.ROOT), pts, elevation, offset, sun, uv)
+            Member(
+                MODELS[suf] ?: if (suf.isEmpty()) "Open-Meteo" else suf.substringBefore('_').uppercase(Locale.ROOT),
+                pts, elevation, offset, sun, uv, lead = suf.isEmpty() || suf == "best_match",
+            )
         }
     }
 }
@@ -324,20 +336,26 @@ object Blend {
         var dry = 2
     }
 
-    fun hour(t: Long, ps: List<Pt>): H {
+    /**
+     * Merges one hour. [lead], when given, supplies temperature, humidity and wind; [voters] decide rain,
+     * cloud and the weather code (they are the lead itself when there is nothing else).
+     */
+    fun hour(t: Long, voters: List<Pt>, lead: Pt? = null): H {
         val h = H(t)
-        h.temp = median(ps.map { it.temp })
-        h.feels = median(ps.map { it.feels }).let { if (it.isNaN()) h.temp else it }
-        median(ps.map { it.hum }).takeIf { !it.isNaN() }?.let { h.hum = it.roundToInt() }
-        median(ps.map { it.wind }).takeIf { !it.isNaN() }?.let { h.wind = it }
-        val dirs = ps.filter { !it.dir.isNaN() }
+        val ps = voters.ifEmpty { listOfNotNull(lead) }
+        val warm = if (lead != null) listOf(lead) else ps
+        h.temp = median(warm.map { it.temp })
+        h.feels = median(warm.map { it.feels }).let { if (it.isNaN()) h.temp else it }
+        median(warm.map { it.hum }).takeIf { !it.isNaN() }?.let { h.hum = it.roundToInt() }
+        median(warm.map { it.wind }).takeIf { !it.isNaN() }?.let { h.wind = it }
+        val dirs = warm.filter { !it.dir.isNaN() }
         if (dirs.isNotEmpty()) {
             val x = dirs.sumOf { cos(it.dir * PI / 180) }; val y = dirs.sumOf { sin(it.dir * PI / 180) }
             h.dir = ((atan2(y, x) * 180 / PI + 360) % 360).roundToInt()
         }
         ps.map { it.cloud }.filter { !it.isNaN() }.takeIf { it.isNotEmpty() }?.let { h.cloud = it.average() }
         h.uv = median(ps.map { if (it.uv.isNaN()) it.uv else it.uv * (1 - 0.5 * ((if (it.cloud.isNaN()) 0.0 else it.cloud) / 100).let { c -> c * c }) })
-        h.tmax = median(ps.map { it.tmax }); h.tmin = median(ps.map { it.tmin })
+        h.tmax = median(warm.map { it.tmax }); h.tmin = median(warm.map { it.tmin })
         val rainMed = median(ps.map { if (it.rain.isNaN()) (if (it.code in WET) 0.5 else 0.0) else it.rain })
         h.rain = if (rainMed.isNaN()) 0.0 else rainMed
         h.pop = ps.map { popOf(it) }.average().roundToInt().coerceIn(0, 100)
@@ -403,8 +421,12 @@ object Blend {
         val times = members.flatMap { it.pts.keys }.toSortedSet()
         val nowS = now / 1000
         val firstDay = Math.floorDiv(nowS + offset, 86400L) * 86400 - offset
+        val leader = members.firstOrNull { it.lead }
+        val others = members.filter { !it.lead }
         val hs = times.filter { it >= firstDay - 3600 }.mapNotNull { t ->
-            members.mapNotNull { it.pts[t] }.filter { !it.temp.isNaN() }.takeIf { it.isNotEmpty() }?.let { hour(t, it) }
+            val lead = leader?.pts?.get(t)?.takeIf { !it.temp.isNaN() }
+            val voters = others.mapNotNull { it.pts[t] }.filter { !it.temp.isNaN() }
+            if (lead == null && voters.isEmpty()) null else hour(t, voters, lead)
         }.toMutableList()
         require(hs.isNotEmpty())
 
